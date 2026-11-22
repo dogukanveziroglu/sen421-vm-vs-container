@@ -1,0 +1,35 @@
+Startup finished in 754ms (kernel) + 2.166s (initrd) + 3.117s (userspace) = 6.038s 
+graphical.target reached after 3.030s in userspace.
+---
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+sen421-api.service @2.464s
+└─basic.target @2.408s
+  └─sockets.target @2.407s
+    └─snapd.socket @2.389s +17ms
+      └─sysinit.target @2.361s
+        └─cloud-init-network.service @2.213s +141ms
+          └─cloud-init-local.service @2.045s +162ms
+            └─cloud-init-main.service @1.079s +382ms
+              └─systemd-remount-fs.service @1.047s +21ms
+                └─systemd-fsck-root.service
+                  └─dracut-pre-mount.service
+                    └─cryptsetup.target @1.284s
+                      └─systemd-ask-password-console.path @1.282s
+---
+2.630s sys-devices-virtual-misc-rfkill.device
+2.630s dev-rfkill.device
+2.513s dev-disk-by\x2dpartuuid-db820036\x2dfffe\x2d4a6d\x2dba31\x2d9642a8ebb20b.device
+2.513s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dpartuuid-db820036\x2dfffe\x2d4a6d\x2dba31\x2d9642a8ebb20b.device
+2.513s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart14.device
+2.513s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dpartnum-14.device
+2.513s sys-devices-pci0000:00-0000:00:1e.0-0000:05:04.0-0000:09:01.0-virtio1-host0-target0:0:0-0:0:0:0-block-sda-sda14.device
+2.513s dev-sda14.device
+2.513s dev-disk-by\x2did-scsi\x2d0QEMU_QEMU_HARDDISK_drive\x2dscsi0\x2dpart14.device
+2.513s dev-disk-by\x2ddiskseq-9\x2dpart14.device
+2.497s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dpartuuid-3d8c7392\x2d1242\x2d4faf\x2d8bb2\x2d222b427f031e.device
+2.497s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dlabel-BOOT.device
+2.497s dev-sda13.device
+2.497s dev-disk-by\x2did-scsi\x2d0QEMU_QEMU_HARDDISK_drive\x2dscsi0\x2dpart13.device
+2.497s dev-disk-by\x2duuid-abdd7532\x2de2af\x2d48d7\x2d9e0f\x2d6b0b87a017ef.device

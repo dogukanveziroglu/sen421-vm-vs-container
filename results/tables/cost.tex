@@ -1,0 +1,22 @@
+\begin{table}[t]
+\caption{Monthly Cost Breakdown (USD, 730 h, eu-central-1)}
+\label{tab:cost}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Cost item & VM: EC2 t3.small & Docker: Fargate \\
+\midrule
+Compute, light load & 17.52 & 10.36$^{a}$ \\
+Compute, 2 vCPUs busy & 75.92$^{c}$ & 82.90$^{b}$ \\
+Storage & equal, excluded & 20 GB included \\
+Data transfer out & equal, excluded & equal, excluded \\
+Managed services & none & in compute \\
+\midrule
+Total, light load & 17.52 & 10.36 \\
+Total, 2 vCPUs busy & 75.92 & 82.90 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{0.95\columnwidth}{\scriptsize t3.small: 2 vCPUs, 2~GiB, burstable. $^{a}$0.25 vCPU, 0.5~GB task, enough for the measured footprint. $^{b}$2 vCPUs, 4~GB (smallest memory for 2 vCPUs). $^{c}$Including surplus credits of 0.05~USD per vCPU-hour above the 20\,\% baseline. Prices from the AWS Price List API, accessed 27~Nov.~2026.}
+\end{table}

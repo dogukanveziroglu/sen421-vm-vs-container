@@ -1,0 +1,18 @@
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+sen421-api:1.0   664527fa1dba        367MB         92.1MB        
+Images space usage:
+
+REPOSITORY   TAG       IMAGE ID       CREATED         SIZE      SHARED SIZE   UNIQUE SIZE   CONTAINERS
+sen421-api   1.0       664527fa1dba   6 minutes ago   367MB     0B            366.6MB       0
+
+Containers space usage:
+
+CONTAINER ID   IMAGE     COMMAND   LOCAL VOLUMES   SIZE      CREATED   STATUS    NAMES
+
+Local Volumes space usage:
+
+VOLUME NAME   LINKS     SIZE
+
+Build cache usage: 0B
+
+CACHE ID   CACHE TYPE   SIZE      CREATED   LAST USED   USAGE     SHARED

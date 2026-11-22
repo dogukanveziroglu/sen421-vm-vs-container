@@ -1,0 +1,19 @@
+target,artifact,measure,bytes,method
+vm,"Ubuntu 26.04 cloud image (qcow2, compressed)",file_bytes,861563904,stat -c %s /root/sen421-work/ubuntu-26.04-server-cloudimg-amd64.img
+all,runtime bundle /opt/sen421-api (tar.gz),file_bytes,49132276,stat -c %s /root/sen421-work/sen421-runtime.tar.gz
+docker,docker save | gzip,file_bytes,91198343,stat -c %s /root/sen421-work/sen421-api_1.0.docker.tar.gz
+lxc,ubuntu-26.04-standard template (.tar.zst),file_bytes,158434587,stat -c %s
+vm,Ubuntu 26.04 cloud image,virtual_size,3758096384,qemu-img info
+vm,golden image disk (template 9000),lv_used_bytes,2582993331,lvs lv_size*data_percent
+vm,golden image disk (template 9000),lv_size_bytes,8589934592,lvs lv_size
+vm,VM 9001 linked-clone delta,lv_used_bytes,2587288299,lvs lv_size*data_percent
+vm,VM 9001 linked-clone delta,lv_size_bytes,8589934592,lvs lv_size
+lxc,golden rootfs (template 9100),lv_used_bytes,1041959066,lvs lv_size*data_percent
+lxc,golden rootfs (template 9100),lv_size_bytes,8589934592,lvs lv_size
+lxc,LXC 9101 linked-clone delta,lv_used_bytes,1045395039,lvs lv_size*data_percent
+lxc,LXC 9101 linked-clone delta,lv_size_bytes,8589934592,lvs lv_size
+docker,Docker host CT 9201 rootfs,lv_used_bytes,2006608720,lvs lv_size*data_percent
+docker,Docker host CT 9201 rootfs,lv_size_bytes,17179869184,lvs lv_size
+docker,sen421-api:1.0,docker_inspect_size,92068275,docker image inspect .Size
+docker,sen421-api:1.0,docker_save_bytes,92084736,docker save | wc -c
+docker,sen421-api:1.0 rootfs,docker_export_bytes,254698496,docker export | wc -c

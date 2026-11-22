@@ -1,0 +1,17 @@
+\begin{table}[t]
+\caption{Image and Disk Footprint (MB)}
+\label{tab:image}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Measure & VM & LXC & Docker \\
+\midrule
+Base image download (compressed) & 862 & 158 & 92$^{\ast}$ \\
+Shared runtime archive & 49 & 49 & incl. \\
+Unpacked on disk (golden image) & 2583 & 1042 & 255 \\
+Virtual disk size & 3758 & 8590 & -- \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{0.95\columnwidth}{\scriptsize $^{\ast}$Compressed image content including the runtime; the Docker host container itself adds a 2007~MB root file system with the Docker engine.}
+\end{table}

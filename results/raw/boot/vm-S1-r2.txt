@@ -1,0 +1,35 @@
+Startup finished in 744ms (kernel) + 2.157s (initrd) + 3.097s (userspace) = 6.000s 
+graphical.target reached after 3.004s in userspace.
+---
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+sen421-api.service @2.455s
+└─basic.target @2.401s
+  └─sockets.target @2.400s
+    └─snapd.socket @2.384s +14ms
+      └─sysinit.target @2.355s
+        └─cloud-init-network.service @2.238s +110ms
+          └─cloud-init-local.service @2.055s +175ms
+            └─cloud-init-main.service @1.089s +384ms
+              └─systemd-remount-fs.service @1.035s +37ms
+                └─systemd-fsck-root.service
+                  └─dracut-pre-mount.service
+                    └─cryptsetup.target @1.276s
+                      └─systemd-ask-password-console.path @1.275s
+---
+2.624s sys-devices-virtual-misc-rfkill.device
+2.624s dev-rfkill.device
+2.481s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart14.device
+2.481s dev-disk-by\x2dpartuuid-db820036\x2dfffe\x2d4a6d\x2dba31\x2d9642a8ebb20b.device
+2.481s sys-devices-pci0000:00-0000:00:1e.0-0000:05:04.0-0000:09:01.0-virtio1-host0-target0:0:0-0:0:0:0-block-sda-sda14.device
+2.481s dev-disk-by\x2ddiskseq-9\x2dpart14.device
+2.481s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dpartuuid-db820036\x2dfffe\x2d4a6d\x2dba31\x2d9642a8ebb20b.device
+2.481s dev-sda14.device
+2.481s dev-disk-by\x2did-scsi\x2d0QEMU_QEMU_HARDDISK_drive\x2dscsi0\x2dpart14.device
+2.481s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dpartnum-14.device
+2.477s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2duuid-33D1\x2d4192.device
+2.477s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dlabel-UEFI.device
+2.477s sys-devices-pci0000:00-0000:00:1e.0-0000:05:04.0-0000:09:01.0-virtio1-host0-target0:0:0-0:0:0:0-block-sda-sda15.device
+2.477s dev-disk-by\x2ddiskseq-9\x2dpart15.device
+2.477s dev-sda15.device

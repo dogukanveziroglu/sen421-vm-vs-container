@@ -1,0 +1,12 @@
+arch: amd64
+cores: 2
+features: nesting=1
+hostname: sen421-lxc
+memory: 2048
+nameserver: 192.168.1.1
+net0: name=eth0,bridge=vmbr0,firewall=0,gw=192.168.1.1,hwaddr=BC:24:11:53:01:01,ip=192.168.1.202/24,type=veth
+ostype: ubuntu
+rootfs: local-lvm:vm-9101-disk-0,size=8G
+swap: 0
+unprivileged: 1
+lxc.cgroup2.cpuset.cpus: 6,7

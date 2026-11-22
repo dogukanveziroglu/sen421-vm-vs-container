@@ -1,0 +1,73 @@
+# desktop CCD map (L3 cache id per logical CPU) — 2026-11-27T17:19:23+03:00
+# columns: CPU CORE SOCKET NODE L1d:L1i:L2:L3 (cache ids)
+CPU CORE SOCKET NODE L1d:L1i:L2:L3 ONLINE    MAXMHZ
+  0    0      0    0 0:0:0:0          yes 5850.8198
+  1    1      0    0 1:1:1:0          yes 5850.8198
+  2    2      0    0 2:2:2:0          yes 5850.8198
+  3    3      0    0 3:3:3:0          yes 5850.8198
+  4    4      0    0 4:4:4:0          yes 5850.8198
+  5    5      0    0 5:5:5:0          yes 5850.8198
+  6    6      0    0 6:6:6:0          yes 5850.8198
+  7    7      0    0 7:7:7:0          yes 5850.8198
+  8    8      0    0 8:8:8:1          yes 5850.8198
+  9    9      0    0 9:9:9:1          yes 5850.8198
+ 10   10      0    0 10:10:10:1       yes 5850.8198
+ 11   11      0    0 11:11:11:1       yes 5850.8198
+ 12   12      0    0 12:12:12:1       yes 5850.8198
+ 13   13      0    0 13:13:13:1       yes 5850.8198
+ 14   14      0    0 14:14:14:1       yes 5850.8198
+ 15   15      0    0 15:15:15:1       yes 5850.8198
+ 16    0      0    0 0:0:0:0          yes 5850.8198
+ 17    1      0    0 1:1:1:0          yes 5850.8198
+ 18    2      0    0 2:2:2:0          yes 5850.8198
+ 19    3      0    0 3:3:3:0          yes 5850.8198
+ 20    4      0    0 4:4:4:0          yes 5850.8198
+ 21    5      0    0 5:5:5:0          yes 5850.8198
+ 22    6      0    0 6:6:6:0          yes 5850.8198
+ 23    7      0    0 7:7:7:0          yes 5850.8198
+ 24    8      0    0 8:8:8:1          yes 5850.8198
+ 25    9      0    0 9:9:9:1          yes 5850.8198
+ 26   10      0    0 10:10:10:1       yes 5850.8198
+ 27   11      0    0 11:11:11:1       yes 5850.8198
+ 28   12      0    0 12:12:12:1       yes 5850.8198
+ 29   13      0    0 13:13:13:1       yes 5850.8198
+ 30   14      0    0 14:14:14:1       yes 5850.8198
+ 31   15      0    0 15:15:15:1       yes 5850.8198
+
+# L3 id per CPU (sysfs index3/id) and shared_cpu_list
+cpu0 L3_id=0 shared=0-7,16-23
+cpu1 L3_id=0 shared=0-7,16-23
+cpu2 L3_id=0 shared=0-7,16-23
+cpu3 L3_id=0 shared=0-7,16-23
+cpu4 L3_id=0 shared=0-7,16-23
+cpu5 L3_id=0 shared=0-7,16-23
+cpu6 L3_id=0 shared=0-7,16-23
+cpu7 L3_id=0 shared=0-7,16-23
+cpu8 L3_id=1 shared=8-15,24-31
+cpu9 L3_id=1 shared=8-15,24-31
+cpu10 L3_id=1 shared=8-15,24-31
+cpu11 L3_id=1 shared=8-15,24-31
+cpu12 L3_id=1 shared=8-15,24-31
+cpu13 L3_id=1 shared=8-15,24-31
+cpu14 L3_id=1 shared=8-15,24-31
+cpu15 L3_id=1 shared=8-15,24-31
+cpu16 L3_id=0 shared=0-7,16-23
+cpu17 L3_id=0 shared=0-7,16-23
+cpu18 L3_id=0 shared=0-7,16-23
+cpu19 L3_id=0 shared=0-7,16-23
+cpu20 L3_id=0 shared=0-7,16-23
+cpu21 L3_id=0 shared=0-7,16-23
+cpu22 L3_id=0 shared=0-7,16-23
+cpu23 L3_id=0 shared=0-7,16-23
+cpu24 L3_id=1 shared=8-15,24-31
+cpu25 L3_id=1 shared=8-15,24-31
+cpu26 L3_id=1 shared=8-15,24-31
+cpu27 L3_id=1 shared=8-15,24-31
+cpu28 L3_id=1 shared=8-15,24-31
+cpu29 L3_id=1 shared=8-15,24-31
+cpu30 L3_id=1 shared=8-15,24-31
+cpu31 L3_id=1 shared=8-15,24-31
+
+# L3 sizes
+/sys/devices/system/cpu/cpu8/cache/index3/size:32768K
+/sys/devices/system/cpu/cpu0/cache/index3/size:98304K

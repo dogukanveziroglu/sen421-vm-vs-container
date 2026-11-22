@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\caption{Comparison of Alternatives (mean $\pm$ standard deviation; startup as median)}
+\label{tab:compare}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Alternative & S1 start (s) & S2 cold (s) & S3 new (s) & S0 app (s) & Idle mem. (MiB) & /health req/s & /work req/s & p95 /health (ms) & USD/mo$^{\dagger}$ \\
+\midrule
+VM (KVM) & 11.05 & 11.31 & 14.05 & 0.29 & 846 & 26346 $\pm$ 100 & 559 $\pm$ 1 & 4.3 & 17.52 \\
+LXC & 4.03 & 4.18 & 5.32 & 0.32 & 273 & 38116 $\pm$ 265 & 576 $\pm$ 3 & 2.8 & -- \\
+Docker & 0.52 & 0.61 & 0.52$^{\ast}$ & 0.38 & 138 & 35958 $\pm$ 537 & 571 $\pm$ 6 & 3.0 & 10.36 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{0.95\textwidth}{\scriptsize Throughput and latency at 64 virtual users. $^{\ast}$For Docker a new instance is a new container from the local image, the same operation as S1. $^{\dagger}$Public-cloud analogue, eu-central-1, 730 h/month: EC2 t3.small for the VM, Fargate right-sized to the measured container footprint for Docker; no direct public-cloud analogue for LXC (Table~\ref{tab:cost}).}
+\end{table*}

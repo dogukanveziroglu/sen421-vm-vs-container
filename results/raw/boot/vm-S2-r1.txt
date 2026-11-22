@@ -1,0 +1,35 @@
+Startup finished in 805ms (kernel) + 2.155s (initrd) + 3.157s (userspace) = 6.118s 
+graphical.target reached after 3.083s in userspace.
+---
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+sen421-api.service @2.490s
+└─basic.target @2.427s
+  └─sockets.target @2.426s
+    └─snapd.socket @2.408s +16ms
+      └─sysinit.target @2.379s
+        └─cloud-init-network.service @2.242s +130ms
+          └─cloud-init-local.service @2.071s +167ms
+            └─cloud-init-main.service @1.095s +360ms
+              └─systemd-remount-fs.service @1.048s +33ms
+                └─systemd-fsck-root.service
+                  └─dracut-pre-mount.service
+                    └─cryptsetup.target @1.284s
+                      └─systemd-ask-password-console.path @1.283s
+---
+2.674s dev-rfkill.device
+2.674s sys-devices-virtual-misc-rfkill.device
+2.550s dev-disk-by\x2duuid-abdd7532\x2de2af\x2d48d7\x2d9e0f\x2d6b0b87a017ef.device
+2.550s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dpartuuid-3d8c7392\x2d1242\x2d4faf\x2d8bb2\x2d222b427f031e.device
+2.550s dev-sda13.device
+2.550s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart13.device
+2.550s dev-disk-by\x2dpartuuid-3d8c7392\x2d1242\x2d4faf\x2d8bb2\x2d222b427f031e.device
+2.550s sys-devices-pci0000:00-0000:00:1e.0-0000:05:04.0-0000:09:01.0-virtio1-host0-target0:0:0-0:0:0:0-block-sda-sda13.device
+2.550s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2duuid-abdd7532\x2de2af\x2d48d7\x2d9e0f\x2d6b0b87a017ef.device
+2.550s dev-disk-by\x2did-scsi\x2d0QEMU_QEMU_HARDDISK_drive\x2dscsi0\x2dpart13.device
+2.550s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dlabel-BOOT.device
+2.550s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dpartnum-13.device
+2.550s dev-disk-by\x2ddiskseq-9\x2dpart13.device
+2.549s dev-disk-by\x2dlabel-BOOT.device
+2.543s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dlabel-UEFI.device

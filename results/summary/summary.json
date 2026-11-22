@@ -1,0 +1,101 @@
+{
+  "ctrl_overhead_ms_median": {
+    "docker": 3.5,
+    "lxc": 3.6500000000000004,
+    "vm": 3.6
+  },
+  "clone_s_median": {
+    "lxc": 1.0332999999999999,
+    "vm": 1.1639000000000002
+  },
+  "boot_breakdown_mean_s": {
+    "docker": {
+      "platform_start": 0.15,
+      "kernel": 0.0,
+      "initrd": 0.0,
+      "userspace_to_app": 0.0,
+      "app_start": 0.378,
+      "total": 0.528
+    },
+    "lxc": {
+      "platform_start": 1.452,
+      "kernel": 0.0,
+      "initrd": 0.0,
+      "userspace_to_app": 2.209,
+      "app_start": 0.316,
+      "total": 3.977
+    },
+    "vm": {
+      "platform_start": 5.342,
+      "kernel": 0.777,
+      "initrd": 2.151,
+      "userspace_to_app": 2.475,
+      "app_start": 0.29,
+      "total": 11.035
+    }
+  },
+  "decomposition": {
+    "startup_S1_s": {
+      "vm": 11.0526,
+      "lxc": 4.0284,
+      "docker": 0.5221,
+      "gap_vm_docker": 10.5305,
+      "hypervisor_kernel_part": 7.0241999999999996,
+      "userland_part": 3.5063000000000004,
+      "hypervisor_kernel_share": 0.6670338540430178,
+      "userland_share": 0.33296614595698215
+    },
+    "memory_idle_current_mib": {
+      "vm": 846.25390625,
+      "lxc": 273.42578125,
+      "docker": 138.08203125,
+      "gap_vm_docker": 708.171875,
+      "hypervisor_kernel_part": 572.828125,
+      "userland_part": 135.34375,
+      "hypervisor_kernel_share": 0.8088829071332436,
+      "userland_share": 0.1911170928667564
+    },
+    "memory_idle_anon_mib": {
+      "vm": 841.92578125,
+      "lxc": 137.453125,
+      "docker": 100.84765625,
+      "gap_vm_docker": 741.078125,
+      "hypervisor_kernel_part": 704.47265625,
+      "userland_part": 36.60546875,
+      "hypervisor_kernel_share": 0.950605115014021,
+      "userland_share": 0.04939488498597904
+    }
+  },
+  "cost": {
+    "energy_desktop": {
+      "joules": 1104.137999,
+      "kwh": 0.00030670499972222225,
+      "hours": 0.7808535447688889,
+      "try": 0.0009931107891005557,
+      "usd": 1.9596603419266377e-05
+    },
+    "energy_pve": {
+      "joules": 27193.22811,
+      "kwh": 0.007553674475,
+      "hours": 0.7808535447688889,
+      "try": 0.02445879795005,
+      "usd": 0.0004826343332481545
+    },
+    "cloud": {
+      "vm_t3_small_low_util": 17.52,
+      "vm_t3_small_full_load": 75.92,
+      "fargate_rightsized": {
+        "vcpu": 0.25,
+        "gb": 0.5,
+        "usd_month": 10.36235,
+        "peak_mem_mib": 141.265625
+      },
+      "fargate_2vcpu_4gb": 82.8988
+    },
+    "density_per_8gib": {
+      "vm": 9,
+      "lxc": 29,
+      "docker": 59
+    }
+  }
+}

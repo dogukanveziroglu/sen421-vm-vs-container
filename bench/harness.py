@@ -420,7 +420,7 @@ def counters(name):
             continue
         if parts[0] == "cpu":
             vals = list(map(int, parts[1:]))
-            c["host_total"] = sum(vals)
+            c["host_total"] = sum(vals[:8])   # user..steal; guest and guest_nice are already included in user/nice
             c["host_idle"] = vals[3] + vals[4]
         elif len(parts) >= 2:
             try:

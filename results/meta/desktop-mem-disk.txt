@@ -1,0 +1,9 @@
+# free -h — 2026-11-27T17:19:23+03:00
+               total        used        free      shared  buff/cache   available
+Mem:            59Gi        17Gi       706Mi       2.0Gi        43Gi        41Gi
+Swap:           14Gi       656Ki        14Gi
+
+# df -h /home / — 2026-11-27T17:19:23+03:00
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme1n1p4  1.7T  770G  869G  47% /home
+/dev/nvme1n1p1   92G   69G   19G  80% /

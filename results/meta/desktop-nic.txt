@@ -1,0 +1,34 @@
+# desktop NIC eno1 — 2026-11-27T17:19:23+03:00
+eno1             UP             192.168.1.7/24 fd00::83d9:9998:625:18c4/64 fd00::5a15:8247:3f51:753e/64 fd00::1b83:9523:97b8:aff9/64 fe80::38c2:6f90:23ac:25fb/64 
+speed_mbps=2500
+duplex=full
+mtu=1500
+driver=igc
+pci=0000:06:00.0
+l1_aspm=1
+Settings for eno1:
+	Supported ports: [ TP ]
+	Supported link modes:   10baseT/Half 10baseT/Full
+	                        100baseT/Half 100baseT/Full
+	                        1000baseT/Full
+	                        2500baseT/Full
+	Supported pause frame use: Symmetric
+	Supports auto-negotiation: Yes
+	Supported FEC modes: Not reported
+	Advertised link modes:  10baseT/Half 10baseT/Full
+	                        100baseT/Half 100baseT/Full
+	                        1000baseT/Full
+	                        2500baseT/Full
+	Advertised pause frame use: Symmetric
+	Advertised auto-negotiation: Yes
+	Advertised FEC modes: Not reported
+	Speed: 2500Mb/s
+	Duplex: Full
+	Auto-negotiation: on
+	Port: Twisted Pair
+	PHYAD: 0
+	Transceiver: internal
+	MDI-X: off (auto)
+        Current message level: 0x00000007 (7)
+                               drv probe link
+	Link detected: yes

@@ -1,0 +1,35 @@
+Startup finished in 2.292s (userspace) 
+graphical.target reached after 2.290s in userspace.
+---
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+sen421-api.service @2.289s
+└─network-online.target @2.289s
+  └─systemd-networkd-wait-online.service @601ms +1.686s
+    └─systemd-networkd.service @547ms +51ms
+      └─network-pre.target @544ms
+        └─ufw.service @526ms +18ms
+          └─local-fs.target @519ms
+            └─local-fs-pre.target @519ms
+              └─systemd-tmpfiles-setup-dev.service @511ms +7ms
+                └─systemd-tmpfiles-setup-dev-early.service @481ms +27ms
+                  └─systemd-journald.socket @466ms +39us
+                    └─-.mount @448ms
+                      └─-.slice @448ms
+---
+1.686s systemd-networkd-wait-online.service
+ 295ms postfix.service
+ 190ms apparmor.service
+ 156ms networkd-dispatcher.service
+ 140ms e2scrub_reap.service
+ 121ms rsyslog.service
+  82ms systemd-resolved.service
+  72ms systemd-logind.service
+  60ms ssh.service
+  56ms user@1000.service
+  52ms dbus.service
+  51ms systemd-networkd.service
+  45ms keyboard-setup.service
+  41ms sysstat.service
+  35ms systemd-journal-flush.service

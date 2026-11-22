@@ -1,0 +1,3 @@
+{"hostname":"sen421-lxc","kernel":"6.17.13-2-pve","python":"3.14.9","cpu_count":2,"affinity":2,"cgroup_memory_max":"max"}
+{"hostname":"sen421-docker","kernel":"6.17.13-2-pve","python":"3.14.9","cpu_count":16,"affinity":2,"cgroup_memory_max":"2147483648"}
+{"hostname":"sen421-vm","kernel":"7.0.0-43-generic","python":"3.14.9","cpu_count":2,"affinity":2,"cgroup_memory_max":null}
