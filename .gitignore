@@ -1,0 +1,12 @@
+# SEN421 vm-vs-container (spec section 10)
+.venv/
+.work/
+*.img
+*.qcow2
+*.iso
+*.tar
+*.tar.gz
+*.tar.zst
+*.vma*
+__pycache__/
+.pytest_cache/

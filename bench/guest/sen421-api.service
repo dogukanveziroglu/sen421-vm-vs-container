@@ -1,0 +1,13 @@
+[Unit]
+Description=SEN421 benchmark API (FastAPI + uvicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=sen421
+WorkingDirectory=/opt/sen421-api/app
+ExecStart=/opt/sen421-api/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8080 --workers 2 --loop uvloop --http httptools --no-access-log --log-level warning
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
