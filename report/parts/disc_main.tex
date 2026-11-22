@@ -1,0 +1,33 @@
+\textbf{Which alternative is best, and why?} For a stateless web API that has to scale out quickly, the Docker
+container is the best of the three. It answers its first request half a second after the start command, so an
+autoscaler can add capacity almost as fast as the load grows, and it is charged a sixth of the VM's memory, so one host
+carries six times more instances. LXC is the better choice when a service needs a complete operating system with
+several daemons under systemd but can share the host kernel. The VM remains necessary when a workload needs its own
+kernel, another operating system or kernel modules, or the stronger isolation of a hardware boundary, for example for
+untrusted tenants.
+
+\textbf{What makes the VM slow and heavy?} Two thirds of the startup gap and four fifths of the memory gap come from the
+hypervisor path, but not from running code in a VM: the CPU-bound endpoint was within a few percent on all three
+alternatives. The cost lies around the guest: 5.3~s of VM launch, firmware and boot loader, 2.9~s of guest kernel and
+initrd, and a guest kernel and page cache that keep about 700~MiB resident. Much of this is configuration rather than a
+law of nature: the firmware's boot-menu wait can be removed, and minimal VMMs such as Firecracker boot a guest in about
+125~ms with a few MiB of overhead~\cite{agache2020}. The remaining third of the startup gap is the userland: systemd and
+its network wait cost the LXC container 2.2~s that the single-process Docker container does not spend. This agrees with
+Tesfatsion \emph{et al.}, who explain LXC's slower start by its system services~\cite{tesfatsion2018}, although our VM
+started five times faster than their 55~s, so absolute numbers depend strongly on platform version and configuration.
+The network path, not the CPU, is where the VM loses throughput: virtio, the tap device and the extra kernel in the
+request path cost about a third of the requests per second on the minimal endpoint, in line with the request/response
+penalty Morabito \emph{et al.} measured for KVM~\cite{morabito2015}.
+
+\textbf{At a larger scale.} A new VM needed 14~s to answer its first request, so an autoscaled VM fleet must hold
+enough spare capacity to absorb 14~s of load growth, against about half a second for containers. Over many instances,
+memory density dominates the cost: 9 VMs against 59 Docker containers per 8~GiB. Same-page merging can shrink VM memory,
+by a factor of 1.9 in one study~\cite{tesfatsion2018}, but it was disabled here. In a public cloud the picture is more
+nuanced: the container service is cheaper only while the task can stay small; for a vCPU that is busy all month the
+burstable VM is slightly cheaper (Table~\ref{tab:cost}). Containers therefore win on elasticity and density rather than
+on the price of a fully used vCPU.
+
+\textbf{Surprising findings.} Nearly half of the VM's startup happened before its kernel ran, because the firmware
+waited at a boot menu that nobody uses on a server. The largest single item of the LXC boot was a network wait, not
+the kernel or the application. Docker, although nested inside an LXC container, started faster and used less memory
+than LXC itself, and reached about the same throughput.

@@ -1,0 +1,49 @@
+\textbf{Throughput and latency.} Fig.~\ref{fig:rps} shows the closed-model results. On the minimal \texttt{/health}
+endpoint, where each request costs little more than the network path and the HTTP stack, the LXC and Docker containers
+served 38,116 and 35,958 requests per second at 64 virtual users and the VM 26,346, which is
+31\,\% fewer than LXC. The VM's 95th-percentile latency was 4.3~ms against
+2.8~ms for LXC and 3.0~ms for Docker, and it needed 0.074~ms of CPU time per request
+in its cgroup against 0.052~ms for LXC: virtual network I/O costs CPU time that the containers do not pay. On
+the CPU-bound \texttt{/work} endpoint all three were within 2.8\,\% of each other (559, 576 and
+571 requests per second; 3.57, 3.47 and 3.50~ms of CPU per request), which
+confirms that hardware-assisted virtualization runs guest code at nearly native speed. At 256 virtual users the
+CPU-bound endpoint was overloaded on every platform: throughput stayed flat and 1.8\,\% of the requests exceeded
+k6's 10~s timeout, so the comparison uses 64 virtual users. The load generator used at most 8\,\% of its CPU
+threads, and the two other VMs on the node never used more than 0.10 of a CPU core during a run.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{\figdir/throughput.pdf}
+\caption{Throughput (top) and 95th-percentile latency (bottom, log scale) against the number of k6 virtual users for
+the minimal \texttt{/health} endpoint (left) and the CPU-bound \texttt{/work} endpoint (right); mean and standard
+deviation of three 30-second runs.}
+\label{fig:rps}
+\end{figure}
+
+\subsection{Cost Results}
+No cloud resources were used, so the actual cost of the experiments is electricity only. The RAPL package energy counters of both CPUs wrap at about 65.5~kJ and were read only at the start and the end of the 0.78~h measurement window, so the number of wraps, and with it the measured energy, is ambiguous. Using the package power observed afterwards (about 35--60~W for the node and 50~W for the desktop) and a generous 100~W and 200~W for the whole machines over one hour of building and measuring gives at most 0.3~kWh, about 1~TRY (0.02~USD) at the EPDK household tariff~\cite{epdk_tariff} and the TCMB rate~\cite{tcmb_rate}. Table~\ref{tab:cost}
+maps the alternatives to AWS on-demand prices in eu-central-1, the closest large region with both
+services~\cite{aws_ec2_pricing,aws_fargate_pricing} (accessed on 27 November 2026). A t3.small VM with 2 vCPUs and 2~GiB
+costs 17.52~USD per month. The Docker container's measured peak of 141~MiB fits
+the smallest Fargate task (0.25 vCPU, 0.5~GB), which costs 10.36~USD per month for light,
+bursty traffic. When both are kept busy on two vCPUs, the burstable VM's surplus credits raise it to
+75.92~USD, while a 2-vCPU Fargate task costs 82.90~USD. On a host of
+the operator's own, the measured idle footprints fit 9 VMs, 29 LXC containers or 59 Docker
+containers into 8~GiB of memory.
+
+\input{\tabdir/cost.tex}
+
+\subsection{Comparison of Alternatives}
+Table~\ref{tab:compare} puts the alternatives side by side. Docker is the best on every speed and density criterion:
+the fastest start, the smallest memory charge (138~MiB) and download, and, with LXC, the highest
+throughput on a light endpoint. LXC keeps a complete userland at twice Docker's memory and about eight times its
+startup time, with the same throughput. The VM is the slowest to start, needs six times Docker's memory and loses
+about 31\,\% of the throughput on a network-bound endpoint, but it is the only
+alternative with its own kernel. The decomposition answers the research question: of the 10.5~s
+startup gap between the VM and Docker, 67\,\% comes from the
+hypervisor path (VM~$\rightarrow$~LXC) and 33\,\% from the operating-system
+userland (LXC~$\rightarrow$~Docker); of the 708~MiB memory gap,
+81\,\% comes from the hypervisor path
+(95\,\% of the working-set gap).
+
+\input{\tabdir/compare.tex}

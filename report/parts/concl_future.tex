@@ -1,0 +1,5 @@
+Future work should repeat the experiment on public-cloud instances with noisy neighbours, add microVM runtimes such as
+Firecracker and Kata Containers to test how far a minimal virtual machine closes the startup and memory gap while
+keeping a separate kernel~\cite{agache2020}, measure a burst scale-out in which several instances start at the same
+time, enable same-page merging to quantify the density it buys for VMs, and run an I/O-heavy workload, where earlier
+studies found larger differences than for CPU-bound code~\cite{morabito2015,felter2014rc25482}.

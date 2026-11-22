@@ -1,0 +1,292 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,fit,arrows.meta,calc}
+\usepackage{listings}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,numbers=left,numberstyle=\tiny,
+  keywordstyle=\color{blue!70!black}\bfseries,commentstyle=\color{gray}\itshape,stringstyle=\color{red!60!black},
+  columns=fullflexible,keepspaces=true}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\figdir}{../results/figures}
+\newcommand{\tabdir}{../results/tables}
+
+\begin{document}
+
+\title{VM, System Container or Application Container?\\ Decomposing the Cost of Isolation on a Proxmox VE Node\\
+{\footnotesize SEN421 --- Cloud Architecture and Services, Course Project, Fall 2026}\\[6pt]
+{\footnotesize Istanbul Ayd\i n University}}
+
+\author{\IEEEauthorblockN{Doğukan Veziroğlu}
+\IEEEauthorblockA{\textit{Department of Computer Engineering}\\
+\textit{Istanbul Ayd\i n University}\\
+Istanbul, Turkey\\
+Student ID: \textbf{[STUDENT-ID]}\\
+\textbf{[STUDENT-EMAIL]}@stu.aydin.edu.tr}}
+
+\maketitle
+
+\begin{abstract}
+\input{parts/abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+cloud computing, virtualization, containers, KVM, Proxmox VE
+\end{IEEEkeywords}
+
+\section{Introduction}
+Virtual machines (VMs) and containers are the two basic units in which cloud platforms sell compute. The choice between
+them decides how quickly new capacity arrives when load rises, how many instances fit on one host, and how strongly
+tenants are separated. Course material and vendor documentation describe containers as smaller and faster to start
+than VMs, but the size of the difference depends on the platform and the workload, and, more importantly, on
+\emph{which layer} causes it: the hypervisor, the extra guest kernel, or the complete operating-system userland that a
+VM boots.
+
+This project (Topic~2, Part~A) measures the difference on a bare-metal Proxmox VE node, a typical building block of a
+small private cloud. The same Python web API runs in three forms on the same host: a KVM virtual machine, an LXC
+system container and a Docker application container. The question is: \emph{how much of the startup-time, memory and
+throughput gap between the VM and the Docker container is caused by the hypervisor and the guest kernel, and how much
+by the full operating-system userland?} The LXC system container makes this question answerable. Like the VM it boots
+a complete Ubuntu userland with systemd, but like the Docker container it shares the host kernel, so
+VM~$\rightarrow$~LXC isolates the hypervisor and guest-kernel cost and LXC~$\rightarrow$~Docker isolates the userland
+cost.
+
+The study reports image size, startup time in four scenarios, memory use at idle and under load, requests per second
+with latency percentiles, the host CPU time per request, and the monthly cost of each alternative in a public cloud.
+Section~\ref{sec:bg} reviews the background, Section~\ref{sec:design} presents the design, Section~\ref{sec:method} the
+method, Section~\ref{sec:results} the results, Section~\ref{sec:disc} discusses them and Section~\ref{sec:concl}
+concludes.
+
+\section{Background and Related Work}\label{sec:bg}
+\textbf{Hypervisors.} Popek and Goldberg showed that efficient virtualization needs every sensitive instruction to be
+privileged~\cite{popek1974}. Classic x86 broke this rule, so Intel VT-x and AMD-V added a hardware guest mode; KVM uses
+it to turn the Linux kernel itself into a hypervisor, and every VM becomes an ordinary QEMU process whose virtual CPUs
+are host threads~\cite{kivity2007}. CPU-bound guest code therefore runs at nearly native speed, while I/O, interrupts
+and timers cause VM exits that are mitigated by paravirtual virtio devices. NIST distinguishes bare-metal (Type~1) from
+hosted (Type~2) hypervisors~\cite{nist800125}; KVM is usually classed as Type~1 because the hypervisor is the host
+kernel, although it shares traits of both~\cite{morabito2015}.
+
+\textbf{Containers.} A container is a group of host processes isolated by kernel namespaces and limited by control
+groups; it has no kernel of its own~\cite{man7_namespaces,kernel_cgroupv2}. System containers such as LXC run a full
+userland with an init system, the approach Soltesz \emph{et al.} proposed as a scalable alternative to
+hypervisors~\cite{soltesz2007}; application containers such as Docker package one service and its libraries in a
+layered image~\cite{merkel2014}. Because all containers share one kernel, their attack surface is the whole system-call
+interface, which NIST considers larger than that of a hypervisor~\cite{nist800190}. Proxmox VE offers KVM VMs and LXC
+containers side by side and recommends running Docker inside a VM rather than on the host~\cite{pve_qm,pve_pct,pve_faq}.
+
+\textbf{Related measurements.} Felter \emph{et al.} found that Docker matches or beats KVM in nearly all benchmarks,
+that containers start in under 1~s against 11~s for VMs, and that Docker's NAT adds latency~\cite{felter2014rc25482}.
+Morabito \emph{et al.} measured 47\,\% fewer TCP request/response transactions for KVM but only 19\,\% fewer for
+Docker~\cite{morabito2015}. Tesfatsion \emph{et al.} compared KVM, Xen, LXC and Docker on one host: Docker started in
+0.5~s, LXC in 4~s and KVM in 55~s, and a KVM guest used 213~MB more memory than a container; they attribute the LXC
+delay to system services such as systemd and sshd~\cite{tesfatsion2018}. Li \emph{et al.} measured 8.76~s boot time
+and 455.75~MB per instance for QEMU/KVM against 1.4~MB for Docker~\cite{li2021closer}. Firecracker and LightVM show
+that a VM can boot in milliseconds when the device model and guest are minimal~\cite{agache2020,manco2017}, so the gap
+is not an inherent property of hardware virtualization. Vasconcelos \emph{et al.} is one of the few studies run on
+Proxmox VE itself, comparing KVM and LXC in 2016~\cite{vasconcelos2016}. None of these studies separates, on a current
+platform, the part of the VM--container gap that comes from the guest kernel from the part that comes from the
+userland; the LXC middle step and a boot-phase breakdown do exactly that in this work.
+
+\section{System Design}\label{sec:design}
+\subsection{Architecture}
+Fig.~\ref{fig:arch} shows the test bed. A desktop on the same 2.5~GbE LAN runs the load generator and the measurement
+harness; the Proxmox VE node hosts the three alternatives, attached to the same Linux bridge (\texttt{vmbr0}) without
+the Proxmox firewall bridge, so all requests take an equivalent kernel network path. All three alternatives are pinned
+to the same two host CPUs and only one of them runs during any measurement.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\tiny, x=1mm, y=1mm,
+  b/.style={draw, rounded corners=1pt, align=center, inner sep=1pt, minimum height=4.3mm},
+  w/.style={b, text width=82mm}, c/.style={b, text width=25mm},
+  app/.style={c, fill=green!12}, os/.style={c, fill=blue!7}, virt/.style={c, fill=orange!15},
+  host/.style={w, fill=gray!12}, none/.style={c, dashed, draw=gray, text=gray}]
+  \node[host] at (43,0) {AMD Ryzen 7 7700 (8C/16T) $\cdot$ 30~GiB RAM $\cdot$ NVMe (LVM-thin) $\cdot$ 2.5~GbE NIC};
+  \node[host] at (43,5.4) {Proxmox VE 9.1.7, host kernel 6.17 (KVM, namespaces, cgroup v2); test guests pinned to CPUs 6--7};
+  \node[host] at (43,10.8) {Linux bridge \texttt{vmbr0} (no Proxmox firewall bridge for the test guests)};
+  \foreach \x/\t in {14/VM 9001, 43/LXC 9101, 72/Docker in CT 9201} \node[font=\tiny\bfseries] at (\x+3,38.3) {\t};
+  \node[virt] at (14,17) {QEMU/KVM (virtio)};   \node[virt] at (43,17) {LXC, unprivileged}; \node[virt] at (72,17) {LXC host, nesting};
+  \node[os] at (14,22.4) {Guest kernel 7.0};    \node[none] at (43,22.4) {shares host kernel};  \node[os] at (72,22.4) {dockerd, containerd};
+  \node[os] at (14,27.8) {systemd, cloud-init}; \node[os] at (43,27.8) {systemd};               \node[virt] at (72,27.8) {runc container};
+  \node[app] (a1) at (14,33.2) {uvicorn $\times$2 + API}; \node[app] (a2) at (43,33.2) {uvicorn $\times$2 + API}; \node[app] (a3) at (72,33.2) {uvicorn $\times$2 + API};
+  \node[w, fill=yellow!15] (dk) at (43,50) {Desktop: k6 load generator and measurement harness (Ryzen 9 9950X3D, 16 threads)\\HTTP requests over the 2.5~GbE LAN, to one alternative at a time};
+  \foreach \x in {14,43,72} \draw[-{Latex[length=1.4mm]}, thick] (\x-9,46.9) -- (\x-9,35.4);
+\end{tikzpicture}
+\caption{Test bed. Requests flow from the load generator over the LAN and the host bridge to one alternative at a time.
+Each column lists the layers between the hardware and the application.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Alternatives Compared}
+The platform is a self-hosted Proxmox VE node: it is a bare-metal (Type~1) virtualization platform that runs KVM VMs
+and LXC containers on the same kernel, costs nothing to use for this study, and resembles a private-cloud compute node.
+Three alternatives are compared:
+\begin{itemize}
+\item \textbf{VM:} a KVM VM built from the official Ubuntu 26.04 server cloud image with cloud-init.
+\item \textbf{LXC:} an unprivileged LXC system container from the Proxmox Ubuntu 26.04 template.
+\item \textbf{Docker:} a Docker application container (image based on \texttt{ubuntu:26.04}) that runs inside an
+unprivileged LXC host with nesting, because Proxmox advises against installing Docker on the host~\cite{pve_faq}.
+\end{itemize}
+All three run the same, bit-identical runtime: one archive containing CPython 3.14.9, FastAPI 0.165.0 and uvicorn
+0.54.0 with two worker processes, built once with \texttt{uv} and installed unchanged in each alternative. Each
+alternative gets 2 vCPUs pinned to host CPUs 6 and 7 and 2~GiB of memory (the Docker host gets 3~GiB, its container is
+limited to 2~GiB), without swap and without memory ballooning or same-page merging for the VM.
+
+\subsection{Requirements and Responsibilities}
+The service must answer HTTP requests with low latency, add a new instance quickly when load grows, and use little
+memory per instance, so that a host can carry many instances. It stores no personal data: all requests are synthetic,
+so KVKK obligations do not arise. Table~\ref{tab:resp} lists who is responsible for each layer. In this study the
+student operates the whole private cloud; the last row maps the alternatives to public-cloud service models.
+
+\begin{table}[t]
+\caption{Responsibility for Each Layer}
+\label{tab:resp}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{25mm}>{\raggedright\arraybackslash}p{15mm}>{\raggedright\arraybackslash}p{15mm}>{\raggedright\arraybackslash}p{17mm}@{}}
+\toprule
+Layer & VM & LXC & Docker \\
+\midrule
+Hardware, hypervisor, host kernel & Operator & Operator & Operator \\
+Guest kernel & Tenant & shared & shared \\
+OS userland, patches & Tenant & Tenant & Image owner \\
+Container runtime & -- & Operator & Operator \\
+Application, data, access & Tenant & Tenant & Tenant \\
+\midrule
+Public-cloud analogue & IaaS (EC2) & -- & CaaS (Fargate) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Methodology}\label{sec:method}
+\subsection{Environment (Part A)}
+Table~\ref{tab:env} summarizes the environment.
+\begin{table}[t]
+\caption{Experimental Environment}
+\label{tab:env}
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{21mm}>{\raggedright\arraybackslash}p{60mm}@{}}
+\toprule
+Property & Value \\
+\midrule
+Provider and region & Self-hosted Proxmox VE 9.1.7 node (private cloud), Istanbul; QEMU 10.1.2, LXC 6.0.5 \\
+Host machine & AMD Ryzen 7 7700 (8 cores, 16 threads), 30~GiB RAM, NVMe with LVM-thin, 2.5~GbE \\
+Guest size & 2 vCPUs pinned to host CPUs 6--7, 2~GiB memory, no swap (Docker host CT 3~GiB, container 2~GiB) \\
+Operating system & Ubuntu 26.04 in all guests; VM kernel 7.0.0-43, host kernel 6.17.13-2-pve \\
+Application & FastAPI 0.165.0 on uvicorn 0.54.0 (2 workers), CPython 3.14.9; \texttt{/health} and \texttt{/work} (20{,}000 chained SHA-256) \\
+Load test tool & k6 2.4.0, closed model, 16, 64 and 256 virtual users, on a separate desktop \\
+Test duration & 10~s warm-up, then 30~s per run \\
+Repetitions & Startup: 5 (S0, S1), 3 (S2, S3); throughput: 3 per configuration \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Measurements (Part A)}
+All timings are taken on the desktop with nanosecond timestamps; the guests are controlled over persistent SSH
+connections whose round trip (about 3--6~ms) is recorded with every run.
+\begin{itemize}
+\item \textbf{Image size (MB):} the compressed artifact that must be downloaded, and the space used on disk after
+installation, read with \texttt{stat}, \texttt{lvs}, \texttt{qemu-img} and \texttt{docker}.
+\item \textbf{Startup time (s):} from the start command to the first HTTP~200 from \texttt{/health}, polled every
+10~ms. S0 restarts only the API process in a running guest; S1 starts a stopped guest (warm host page cache); S2 is S1
+after the host page cache is dropped; S3 provisions a new instance as an autoscaler would: a linked clone of the golden
+image is created, given an address and started. For VM and LXC, \texttt{systemd-analyze} splits each S1 boot into
+kernel, initrd and userspace phases; the remainder up to the first response is the platform start (VMM, firmware and
+bootloader for the VM, container setup for LXC).
+\item \textbf{Memory (MiB):} the host-side cgroup charge (\texttt{memory.current} and its anonymous and file parts) of
+the QEMU process, the LXC container or the Docker container, 30~s after each S1 start (idle) and once per second during
+the load tests (peak). This charges every alternative in the same way, including the guest kernel and page cache of
+the VM.
+\item \textbf{Throughput and latency:} k6 closed-model runs~\cite{k6_docs} report requests per second and the median,
+95th and 99th percentile latency (ms); error rates are recorded.
+\item \textbf{CPU cost (ms per request):} the CPU time charged to the alternative's cgroup during a run divided by the
+number of requests.
+\item \textbf{Actual cost:} no cloud resources were used, so the only cost is electricity, priced with the EPDK
+household tariff~\cite{epdk_tariff} and the TCMB exchange rate~\cite{tcmb_rate}. The CPU package energy counters (RAPL)
+of the host and the desktop were read before and after the measurements; because they wrapped in between, the cost is
+estimated from the observed power instead (Section~\ref{sec:results}).
+\end{itemize}
+Startup runs rotate the order of the alternatives in every repetition, and throughput runs rotate both the alternatives
+and the endpoint/load combinations, so slow drifts affect all alternatives alike. The TrueNAS VM normally running on the
+node was shut down during the measurements to free memory and remove the largest noise source; the two remaining small
+VMs stayed idle and their CPU use was recorded with every throughput run.
+
+\subsection{Reproducibility and Verification}
+Every number, table and figure in this paper is produced from raw files by scripts in the project repository
+(see the Appendix): \texttt{bench/build\_runtime.sh} builds the shared runtime with \texttt{uv},
+\texttt{bench/deploy/*.sh} create the guests with the Proxmox \texttt{qm} and \texttt{pct} tools,
+\texttt{bench/harness.py} runs all measurements and appends every finished run to a CSV file so that an interrupted
+run resumes where it stopped, and \texttt{analysis/analyze.py} computes the statistics, tables and figures. Software
+versions are listed in Table~\ref{tab:env}. Before measuring, parity was checked: all alternatives report the same
+Python version, two usable CPUs and the configured memory limit, the VM's same-page-merging counter stayed at zero, and
+the k6 process never used more than a small fraction of the desktop's 16 load-generator threads.
+
+\section{Results}\label{sec:results}
+\input{parts/results_a}
+\input{parts/results_b}
+
+\section{Discussion}\label{sec:disc}
+\input{parts/disc_main}
+
+\input{parts/disc_security}
+
+\input{parts/disc_limits}
+
+\section{Conclusion and Future Work}\label{sec:concl}
+\input{parts/concl_main}
+
+\input{parts/concl_future}
+
+\section*{AI Tool Use and Originality Declaration}
+\textbf{[To be completed by the student at the end: the AI tools used, their purpose, the affected parts, how the
+outputs were verified, and the levels in Table~\ref{tab:ai}.]}
+
+\begin{table}[h]
+\caption{AI Use Disclosure Summary}
+\label{tab:ai}
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{27mm}c>{\raggedright\arraybackslash}p{40mm}@{}}
+\toprule
+Project stage & Level & Brief description \\
+\midrule
+Topic and question & [0--6] & [Explain briefly] \\
+Literature and documentation search & [0--6] & [Explain briefly] \\
+Design, deployment, and configuration & [0--6] & [Explain briefly] \\
+Measurement, cost analysis, and modeling & [0--6] & [Explain briefly] \\
+Writing, editing, and LaTeX formatting & [0--6] & [Explain briefly] \\
+Interpretation, discussion, and conclusion & [0--6] & [Explain briefly] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\appendix
+Scripts, configuration files and raw data: \textbf{[GITHUB-REPOSITORY-URL]}. Listing~\ref{lst:start}
+shows the core of the startup measurement: the start command and the readiness probe run concurrently, so the probe
+sees the first successful response as soon as it happens.
+\begin{lstlisting}[language=Python, caption={Startup measurement (simplified from \texttt{bench/harness.py})}, label={lst:start}]
+t0 = time.time_ns()                      # desktop clock
+proc = subprocess.Popen(ssh + ["qm start 9001"])  # or pct start / docker run
+while not http_ok(ip, "/health"):        # GET every 10 ms
+    time.sleep(0.01)
+t1 = time.time_ns()
+proc.wait()
+append_row("startup.csv", run_id, (t1 - t0) / 1e6)  # resume-safe
+\end{lstlisting}
+No access keys, passwords or private keys are included in this report or in the repository.
+
+\end{document}

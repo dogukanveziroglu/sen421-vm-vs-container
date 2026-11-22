@@ -1,0 +1,14 @@
+\textbf{Limitations.} The study uses one host, one small CPU-bound web application and short runs (30~s, three
+repetitions for throughput), so the spread of results across hosts, workloads and longer periods is not captured. The
+guest userlands are not identical: the VM uses the official cloud image with cloud-init and snapd, the LXC container
+the Proxmox template, and the Docker image only the minimal base image; part of the userland difference is therefore a
+consequence of these typical defaults rather than of the isolation technique. Docker ran inside an LXC container and not
+directly on the host, the VM used QEMU's default firmware and machine settings, and same-page merging was disabled for
+the VM; memory figures with merging enabled would be lower~\cite{tesfatsion2018}. The TrueNAS VM normally on the node
+was shut down, so the results describe a quiet host without noisy neighbours~\cite{xavier2015}. The electricity cost
+is an estimate, because the CPU energy counters wrapped during the run, and the cloud prices map the local resources to on-demand instances with stated assumptions
+rather than to a measured cloud deployment.
+
+\textbf{Legal and ethical points.} The service handled only synthetic requests and stored no personal data, so no
+KVKK processing took place. All load tests targeted machines owned by the student, and the production VMs on the
+shared node were stopped or left untouched in a planned way.

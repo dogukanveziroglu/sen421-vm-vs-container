@@ -1,0 +1,13 @@
+\textbf{Security and shared responsibility.} The VM's extra layers buy a stronger boundary: a tenant who breaks out of
+the API process still faces a separate guest kernel and a hardware-enforced boundary, and the attack surface towards the
+host is the small virtual-device interface of QEMU. The containers share the host kernel, so its whole system-call
+interface is exposed, which NIST counts as a larger attack surface than a hypervisor~\cite{nist800190}. Real escapes
+exist on both sides: CVE-2015-3456 (VENOM) let a guest run code in the host's QEMU process~\cite{cve_2015_3456}, while
+CVE-2019-5736 and CVE-2024-21626 let a container reach the host through \texttt{runc}~\cite{cve_2019_5736,cve_2024_21626}.
+The test bed limits this risk with unprivileged containers (user namespaces), AppArmor and seccomp, as Proxmox
+recommends~\cite{pve_pct}, but the Docker container runs nested inside an LXC container, so a compromise would first
+reach that container host. Table~\ref{tab:resp} shows how the responsibilities move: in the VM the tenant also patches
+a guest kernel and a full operating system; in the containers only the userland, and for Docker only the image
+contents, are the tenant's job, while the shared kernel and the runtime belong to the operator. In a public cloud the
+same split appears as IaaS (the customer patches the guest OS) versus CaaS (the provider patches the host and the
+runtime, the customer rebuilds images when their base layers receive security updates).
