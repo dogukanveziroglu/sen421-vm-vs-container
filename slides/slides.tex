@@ -34,8 +34,8 @@ from the \hl{operating-system userland}?
 \end{itemize}
 \vspace{4mm}
 \begin{center}
-\begin{tikzpicture}[font=\small, node distance=24mm,
-  s/.style={draw, rounded corners=2pt, minimum width=31mm, minimum height=10mm, align=center}]
+\begin{tikzpicture}[font=\small, node distance=19mm,
+  s/.style={draw, rounded corners=2pt, minimum width=28mm, minimum height=10mm, align=center}]
 \node[s, fill=orange!15] (vm) {\textbf{KVM VM}\\own kernel + full OS};
 \node[s, fill=blue!8, right=of vm] (lxc) {\textbf{LXC}\\shared kernel + full OS};
 \node[s, fill=green!12, right=of lxc] (dk) {\textbf{Docker}\\shared kernel + app only};
@@ -95,7 +95,8 @@ CPU per request & cgroup CPU time / requests \\
 \small
 \begin{itemize}
 \item Warm start: VM \hl{11.05~s}, LXC \hl{4.03~s}, Docker \hl{0.52~s}; new instance: VM 14.05~s, LXC 5.32~s.
-\item The VM spends \hl{5.3~s before its kernel runs} (SeaBIOS boot menu, boot loader); LXC waits 1.3--1.7~s for the network.
+\item The VM spends \hl{5.3~s before its kernel runs}: 2.0~s \texttt{qm start}, 2.5~s firmware boot menu, 0.5~s GRUB.
+Turning the menu and GRUB off: \hl{11.1~s $\rightarrow$ 8.0~s}. LXC waits 1.3--1.7~s for the network.
 \end{itemize}
 \end{frame}
 
@@ -154,7 +155,7 @@ VM launch, firmware, boot loader, guest kernel and its memory --- the rest from 
 \hl{resident guest} and the \hl{virtual network path}.
 \item \textbf{Recommendation:} stateless, frequently scaled services $\rightarrow$ containers; workloads that need their own
 kernel or a hardware boundary $\rightarrow$ VMs, with a trimmed boot chain.
-\item \textbf{Surprise:} almost half of the VM's start is a firmware boot menu nobody uses on a server.
+\item \textbf{Surprise:} 3.1~s (28\,\%) of the VM's start was a firmware boot menu and GRUB --- removable by configuration.
 \item \textbf{Limits and next steps:} one host, one app, short runs; next: Firecracker/Kata, cloud instances,
 burst scale-out.
 \end{itemize}

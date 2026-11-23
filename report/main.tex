@@ -230,7 +230,8 @@ Every number, table and figure in this paper is produced from raw files by scrip
 run resumes where it stopped, and \texttt{analysis/analyze.py} computes the statistics, tables and figures. Software
 versions are listed in Table~\ref{tab:env}. Before measuring, parity was checked: all alternatives report the same
 Python version, two usable CPUs and the configured memory limit, the VM's same-page-merging counter stayed at zero, and
-the k6 process never used more than a small fraction of the desktop's 16 load-generator threads.
+the k6 process never used more than a small fraction of the desktop's 16 load-generator threads. Fig.~\ref{fig:console}
+in the Appendix shows console output captured during the experiment.
 
 \section{Results}\label{sec:results}
 \input{parts/results_a}
@@ -287,6 +288,15 @@ t1 = time.time_ns()
 proc.wait()
 append_row("startup.csv", run_id, (t1 - t0) / 1e6)  # resume-safe
 \end{lstlisting}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{\figdir/console_guests.png}\\[3pt]
+\includegraphics[width=\columnwidth]{\figdir/console_k6_boot.png}
+\caption{Console output captured during the experiment: the test guests and the VM's resource settings on the
+Proxmox node, the Docker image and container, a 10-second k6 run against the Docker container, and
+\texttt{systemd-analyze} inside the VM.}
+\label{fig:console}
+\end{figure}
 No access keys, passwords or private keys are included in this report or in the repository.
 
 \end{document}

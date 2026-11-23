@@ -1,13 +1,13 @@
 This Topic 2, Part A project asks how much of a virtual machine's overhead over a Docker container comes from the
 hypervisor and guest kernel and how much from the operating system userland. The same Python web API was deployed on a
 bare-metal Proxmox VE node as a KVM virtual machine, an LXC system container and a Docker container, each with two
-pinned virtual CPUs and 2 GiB of memory, and measured from a separate load generator. A warm start took 11.05 s for the
+pinned virtual CPUs and 2 GiB of memory, and measured from a separate
+machine. A warm start took 11.05 s for the
 virtual machine, 4.03 s for LXC and 0.52 s for Docker, and a new instance from a golden image took 14.05 s and 5.32 s.
-The host charged 846, 273 and 138 MiB of memory, and the Docker image was about ten times smaller to download than the
-virtual machine image. CPU-bound throughput was nearly equal, but a network-bound endpoint served about a third fewer
+The host charged 846, 273 and 138 MiB of memory. CPU-bound throughput was nearly equal, but a network-bound endpoint served about a third fewer
 requests in the virtual machine. About two thirds of the startup gap and four fifths of the memory gap come from the
 hypervisor path, mostly the firmware boot menu, boot loader, guest kernel and its resident memory, and the rest from
-the userland that LXC still boots. The experiments cost only about one Turkish lira of electricity; in a public cloud the
+the userland that LXC still boots. Disabling the firmware boot menu and booting the kernel directly removed 3.1 s from
+the virtual machine's start. The experiments cost only about one Turkish lira of electricity; in a public cloud the
 container fits a task of 10.36 USD per month against 17.52 USD for the smallest comparable virtual machine. Containers
-are recommended for frequently scaled stateless services, and virtual machines for workloads that need their own
-kernel.
+suit frequently scaled stateless services, and virtual machines workloads that need their own kernel.

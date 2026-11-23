@@ -5,5 +5,5 @@ thirds of the startup gap and four fifths of the memory gap between the VM and D
 (VM launch, firmware, boot loader, guest kernel and its resident memory), the rest from the complete operating-system
 userland. We therefore recommend deploying stateless, frequently scaled services as containers and keeping VMs for
 workloads that need their own kernel or a hardware isolation boundary; where VMs must scale out, their boot chain
-(firmware menu, initrd, network wait) should be trimmed first. With more time we would use more and longer runs, more
+should be trimmed first: disabling the firmware boot menu and GRUB alone saved 3.1~s (28\,\%) in our test. With more time we would use more and longer runs, more
 than one host, and a Docker engine installed directly on a host.

@@ -9,9 +9,10 @@ untrusted tenants.
 \textbf{What makes the VM slow and heavy?} Two thirds of the startup gap and four fifths of the memory gap come from the
 hypervisor path, but not from running code in a VM: the CPU-bound endpoint was within a few percent on all three
 alternatives. The cost lies around the guest: 5.3~s of VM launch, firmware and boot loader, 2.9~s of guest kernel and
-initrd, and a guest kernel and page cache that keep about 700~MiB resident. Much of this is configuration rather than a
-law of nature: the firmware's boot-menu wait can be removed, and minimal VMMs such as Firecracker boot a guest in about
-125~ms with a few MiB of overhead~\cite{agache2020}. The remaining third of the startup gap is the userland: systemd and
+initrd, and a guest kernel and page cache that keep about 700~MiB resident. Part of this is configuration rather than a
+law of nature: removing the firmware's boot-menu wait and GRUB cut the VM's warm start by 3.1~s (28\,\%), after which
+the hypervisor path still accounts for about half of the remaining gap to Docker (4.0 of 7.5~s). Minimal VMMs such as
+Firecracker go further and boot a guest in about 125~ms with a few MiB of overhead~\cite{agache2020}. The remaining third of the startup gap is the userland: systemd and
 its network wait cost the LXC container 2.2~s that the single-process Docker container does not spend. This agrees with
 Tesfatsion \emph{et al.}, who explain LXC's slower start by its system services~\cite{tesfatsion2018}, although our VM
 started five times faster than their 55~s, so absolute numbers depend strongly on platform version and configuration.
@@ -27,7 +28,7 @@ nuanced: the container service is cheaper only while the task can stay small; fo
 burstable VM is slightly cheaper (Table~\ref{tab:cost}). Containers therefore win on elasticity and density rather than
 on the price of a fully used vCPU.
 
-\textbf{Surprising findings.} Nearly half of the VM's startup happened before its kernel ran, because the firmware
-waited at a boot menu that nobody uses on a server. The largest single item of the LXC boot was a network wait, not
+\textbf{Surprising findings.} Nearly half of the VM's startup happened before its kernel ran: about 2~s in the
+Proxmox start command and 2.5~s at a firmware boot menu that nobody uses on a server. The largest single item of the LXC boot was a network wait, not
 the kernel or the application. Docker, although nested inside an LXC container, started faster and used less memory
 than LXC itself, and reached about the same throughput.

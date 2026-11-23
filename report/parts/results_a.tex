@@ -20,10 +20,13 @@ container, the same operation as S1.}
 \end{figure}
 
 \textbf{Where the startup time goes.} Fig.~\ref{fig:boot} splits each warm start into phases with
-\texttt{systemd-analyze}. The VM spends 5.3~s before its kernel starts. Proxmox launches QEMU in under one second
-(task log), but the QEMU command line it generates enables the SeaBIOS boot menu with a splash screen
-(\texttt{-boot menu=on}), so the firmware waits for a possible key press before the boot loader runs. The guest kernel
-and initrd add 2.9~s, and systemd needs another 2.5~s before it starts the API unit. The LXC container needs 1.5~s of
+\texttt{systemd-analyze}. The VM spends 5.3~s before its kernel starts. The \texttt{qm start} command alone returns
+only after about 2.0~s (Proxmox tooling, regeneration of the cloud-init drive and the QEMU launch), and the QEMU command
+line that Proxmox generates enables the SeaBIOS boot menu with a splash screen (\texttt{-boot menu=on}), so the firmware
+waits for a possible key press before the boot loader runs. A follow-up run confirmed this split
+(Table~\ref{tab:bootvar}): disabling the boot menu shortened the warm start from 11.13~s to 8.60~s, and booting the
+kernel directly instead of through GRUB brought it to 8.03~s, while the kernel, initrd and userspace phases stayed the
+same. The guest kernel and initrd add 2.9~s, and systemd needs another 2.5~s before it starts the API unit. The LXC container needs 1.5~s of
 container setup and 2.2~s of systemd userspace, of which \texttt{systemd-networkd-wait-online} alone took 1.3--1.7~s in
 every boot. The Docker container needs only 0.15~s of container setup before the API process starts.
 
@@ -35,6 +38,8 @@ every boot. The Docker container needs only 0.15~s of container setup before the
 restart of an existing container (S0) and the platform segment the remainder.}
 \label{fig:boot}
 \end{figure}
+
+\input{\tabdir/boot_variants.tex}
 
 \textbf{Memory.} Fig.~\ref{fig:memory} shows the memory charged on the host 30~s after a warm start. The VM is charged
 846~MiB, almost all of it anonymous memory: for the host, the guest kernel, the guest page cache and all guest
