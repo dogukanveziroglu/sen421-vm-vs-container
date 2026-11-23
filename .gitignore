@@ -19,3 +19,13 @@ report/*.fdb_latexmk
 report/*.fls
 report/*.out
 report/*.pdf
+# Beamer build outputs (slides/slides.pdf is generated; submit it separately)
+slides/*.aux
+slides/*.log
+slides/*.nav
+slides/*.out
+slides/*.snm
+slides/*.toc
+slides/*.fdb_latexmk
+slides/*.fls
+slides/*.pdf
