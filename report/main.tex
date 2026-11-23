@@ -87,8 +87,8 @@ containers side by side and recommends running Docker inside a VM rather than on
 that containers start in under 1~s against 11~s for VMs, and that Docker's NAT adds latency~\cite{felter2014rc25482}.
 Morabito \emph{et al.} measured 47\,\% fewer TCP request/response transactions for KVM but only 19\,\% fewer for
 Docker~\cite{morabito2015}. Tesfatsion \emph{et al.} compared KVM, Xen, LXC and Docker on one host: Docker started in
-0.5~s, LXC in 4~s and KVM in 55~s, and a KVM guest used 213~MB more memory than a container; they attribute the LXC
-delay to system services such as systemd and sshd~\cite{tesfatsion2018}. Li \emph{et al.} measured 8.76~s boot time
+0.5~s, LXC in 4~s and KVM in 55~s, and a KVM guest used 213~MB per instance against a few MB for the containers;
+they attribute the LXC delay to system services such as systemd and sshd~\cite{tesfatsion2018}. Li \emph{et al.} measured 8.76~s boot time
 and 455.75~MB per instance for QEMU/KVM against 1.4~MB for Docker~\cite{li2021closer}. Firecracker and LightVM show
 that a VM can boot in milliseconds when the device model and guest are minimal~\cite{agache2020,manco2017}, so the gap
 is not an inherent property of hardware virtualization. Vasconcelos \emph{et al.} is one of the few studies run on
