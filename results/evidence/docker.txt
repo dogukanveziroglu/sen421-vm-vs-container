@@ -1,0 +1,8 @@
+bench@sen421-docker:~$ docker image ls sen421-api
+IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+sen421-api:1.0   664527fa1dba        367MB         92.1MB   U    
+bench@sen421-docker:~$ docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
+NAMES     IMAGE            STATUS
+api       sen421-api:1.0   Up 1 second
+dogukan@dogukan-ubuntu:~$ curl -s http://192.168.1.203:8080/info
+{"hostname":"sen421-docker","kernel":"6.17.13-2-pve","python":"3.14.9","cpu_count":16,"affinity":2,"cgroup_memory_max":"2147483648"}

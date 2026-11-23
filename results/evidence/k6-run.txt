@@ -1,0 +1,6 @@
+dogukan@dogukan-ubuntu:~$ k6 run -e TARGET=http://192.168.1.203:8080 k6-demo.js   # 64 VUs, 10 s, Docker
+    http_req_duration..............: avg=1.78ms min=236.47µs med=1.06ms max=18.7ms  p(90)=3.26ms p(95)=3.39ms
+    http_req_failed................: 0.00%  0 out of 357196
+    http_reqs......................: 357196 35710.680686/s
+    iterations.....................: 357196 35710.680686/s
+    data_received..................: 50 MB  5.0 MB/s

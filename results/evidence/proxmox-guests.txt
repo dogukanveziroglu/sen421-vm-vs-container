@@ -1,0 +1,17 @@
+root@pve:~# qm list | awk 'NR==1 || $1>=9000'
+      VMID NAME                 STATUS     MEM(MB)    BOOTDISK(GB) PID       
+      9000 sen421-vm-tpl        stopped    2048               8.00 0         
+      9001 sen421-vm            stopped    2048               8.00 0         
+root@pve:~# pct list | awk 'NR==1 || $1>=9000'
+VMID       Status     Lock         Name                
+9100       stopped                 sen421-lxc-tpl      
+9101       stopped                 sen421-lxc          
+9201       stopped                 sen421-docker       
+root@pve:~# qm config 9001 | grep -E '^(affinity|allow-ksm|balloon|cores|cpu|memory|net0)'
+affinity: 6,7
+allow-ksm: 0
+balloon: 0
+cores: 2
+cpu: host
+memory: 2048
+net0: virtio=BC:24:11:53:00:01,bridge=vmbr0,firewall=0

@@ -1,0 +1,10 @@
+run_id,variant,rep,t_ready_ms,qm_start_return_ms,ctrl_overhead_ms,started_at,status
+vm-default-r1,default,1,11143.3,2031.3,3.8,2026-11-27T18:38:58+0300,ok
+vm-menu_off-r1,menu_off,1,8704.4,2026.3,3.9,2026-11-27T18:39:14+0300,ok
+vm-direct_kernel-r1,direct_kernel,1,8084.5,2027.7,3.9,2026-11-27T18:39:31+0300,ok
+vm-menu_off-r2,menu_off,2,8484.9,2023.7,3.9,2026-11-27T18:39:47+0300,ok
+vm-direct_kernel-r2,direct_kernel,2,7942.4,2030.6,3.7,2026-11-27T18:40:03+0300,ok
+vm-default-r2,default,2,11122.3,2030.5,3.8,2026-11-27T18:40:22+0300,ok
+vm-direct_kernel-r3,direct_kernel,3,8055.6,2029.7,3.9,2026-11-27T18:40:39+0300,ok
+vm-default-r3,default,3,11126.4,2030.7,3.9,2026-11-27T18:40:58+0300,ok
+vm-menu_off-r3,menu_off,3,8601.3,2030.6,4.0,2026-11-27T18:41:15+0300,ok

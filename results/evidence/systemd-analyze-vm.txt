@@ -1,0 +1,11 @@
+bench@sen421-vm:~$ systemd-analyze time; systemd-analyze critical-chain sen421-api.service
+Startup finished in 787ms (kernel) + 2.139s (initrd) + 3.163s (userspace) = 6.090s 
+graphical.target reached after 3.069s in userspace.
+sen421-api.service @2.508s
+└─basic.target @2.452s
+  └─sockets.target @2.451s
+    └─snapd.socket @2.435s +14ms
+      └─sysinit.target @2.406s
+        └─cloud-init-network.service @2.275s +127ms
+          └─cloud-init-local.service @2.102s +167ms
+            └─cloud-init-main.service @1.094s +359ms

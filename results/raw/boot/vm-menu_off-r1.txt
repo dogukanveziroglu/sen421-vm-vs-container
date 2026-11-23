@@ -1,0 +1,35 @@
+Startup finished in 910ms (kernel) + 2.172s (initrd) + 3.179s (userspace) = 6.262s 
+graphical.target reached after 3.106s in userspace.
+---
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+sen421-api.service @2.545s
+└─basic.target @2.475s
+  └─sockets.target @2.474s
+    └─snapd.socket @2.457s +15ms
+      └─sysinit.target @2.428s
+        └─cloud-init-network.service @2.283s +141ms
+          └─cloud-init-local.service @2.110s +166ms
+            └─cloud-init-main.service @1.128s +407ms
+              └─systemd-remount-fs.service @1.080s +30ms
+                └─systemd-fsck-root.service
+                  └─dracut-pre-mount.service
+                    └─cryptsetup.target @1.333s
+                      └─systemd-ask-password-console.path @1.328s
+---
+2.699s sys-devices-virtual-misc-rfkill.device
+2.699s dev-rfkill.device
+2.511s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dlabel-BOOT.device
+2.511s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2duuid-abdd7532\x2de2af\x2d48d7\x2d9e0f\x2d6b0b87a017ef.device
+2.511s dev-disk-by\x2duuid-abdd7532\x2de2af\x2d48d7\x2d9e0f\x2d6b0b87a017ef.device
+2.511s dev-disk-by\x2did-scsi\x2d0QEMU_QEMU_HARDDISK_drive\x2dscsi0\x2dpart13.device
+2.511s dev-disk-by\x2dlabel-BOOT.device
+2.511s dev-disk-by\x2dpartuuid-3d8c7392\x2d1242\x2d4faf\x2d8bb2\x2d222b427f031e.device
+2.511s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart13.device
+2.511s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dpartnum-13.device
+2.511s sys-devices-pci0000:00-0000:00:1e.0-0000:05:04.0-0000:09:01.0-virtio1-host0-target0:0:0-0:0:0:0-block-sda-sda13.device
+2.511s dev-disk-by\x2ddiskseq-9\x2dpart13.device
+2.511s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dpartuuid-3d8c7392\x2d1242\x2d4faf\x2d8bb2\x2d222b427f031e.device
+2.511s dev-sda13.device
+2.507s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dpartuuid-e3caa497\x2d9b17\x2d4673\x2d9ff6\x2dc854f57c899d.device

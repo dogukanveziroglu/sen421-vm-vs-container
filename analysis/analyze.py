@@ -140,6 +140,32 @@ def main():
         bmean.to_csv(SUM / "boot_breakdown_mean.csv")
         summary["boot_breakdown_mean_s"] = bmean.round(3).to_dict(orient="index")
 
+    # ------------------------------------------------------------ follow-up: VM boot-chain variants
+    bv = load("boot_variants.csv")
+    if not bv.empty:
+        rows = []
+        for var, g in bv.groupby("variant"):
+            ph = [parse_boot(RAW / "boot" / f"vm-{var}-r{int(r)}.txt") for r in g["rep"]]
+            r = {"variant": var, **summarize(g["t_ready_ms"] / 1000), "qm_start_return_s": (g["qm_start_return_ms"] / 1000).mean(),
+                 "kernel_s": np.mean([x.get("kernel", np.nan) for x in ph]), "initrd_s": np.mean([x.get("initrd", np.nan) for x in ph]),
+                 "userspace_to_app_s": np.mean([x.get("app_unit_at", np.nan) for x in ph])}
+            r["pre_kernel_s"] = r["mean"] - r["kernel_s"] - r["initrd_s"] - r["userspace_to_app_s"] - sval("vm", "S0")
+            rows.append(r)
+        bvs = pd.DataFrame(rows).set_index("variant").reindex(["default", "menu_off", "direct_kernel"]).reset_index()
+        bvs.to_csv(SUM / "boot_variants.csv", index=False)
+        summary["boot_variants"] = bvs.round(3).to_dict(orient="records")
+        lab = {"default": "Proxmox default", "menu_off": "Boot menu off", "direct_kernel": "+ direct kernel boot"}
+        tl = [r"\begin{table}[t]", r"\caption{VM Warm Start With Boot-Chain Changes (s, 3 runs each)}", r"\label{tab:bootvar}",
+              r"\centering", r"\footnotesize", r"\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lrrr@{}}", r"\toprule",
+              r"Configuration & Ready (s) & Pre-kernel (s) & Kernel+initrd (s) \\", r"\midrule"]
+        for _, r in bvs.iterrows():
+            tl.append(f"{lab[r['variant']]} & {r['mean']:.2f} $\\pm$ {r['std']:.2f} & {r['pre_kernel_s']:.2f} & {r['kernel_s'] + r['initrd_s']:.2f} \\\\")
+        tl += [r"\bottomrule", r"\end{tabular}",
+               r"\\[2pt]\parbox{0.95\columnwidth}{\scriptsize The \texttt{qm start} command returned after " + f"{bvs['qm_start_return_s'].mean():.2f}" +
+               r"~s in every run. Before kernel = ready time minus the systemd-measured kernel, initrd and userspace phases and the API start.}",
+               r"\end{table}"]
+        (TAB / "boot_variants.tex").write_text("\n".join(tl) + "\n")
+
     # ------------------------------------------------------------ memory (idle)
     mem = load("memory_idle.csv")
     memsum = pd.DataFrame()

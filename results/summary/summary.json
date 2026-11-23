@@ -34,6 +34,53 @@
       "total": 11.035
     }
   },
+  "boot_variants": [
+    {
+      "variant": "default",
+      "n": 3,
+      "mean": 11.131,
+      "std": 0.011,
+      "median": 11.126,
+      "min": 11.122,
+      "max": 11.143,
+      "ci95": 0.028,
+      "qm_start_return_s": 2.031,
+      "kernel_s": 0.793,
+      "initrd_s": 2.149,
+      "userspace_to_app_s": 2.528,
+      "pre_kernel_s": 5.37
+    },
+    {
+      "variant": "menu_off",
+      "n": 3,
+      "mean": 8.597,
+      "std": 0.11,
+      "median": 8.601,
+      "min": 8.485,
+      "max": 8.704,
+      "ci95": 0.273,
+      "qm_start_return_s": 2.027,
+      "kernel_s": 0.838,
+      "initrd_s": 2.17,
+      "userspace_to_app_s": 2.527,
+      "pre_kernel_s": 2.772
+    },
+    {
+      "variant": "direct_kernel",
+      "n": 3,
+      "mean": 8.027,
+      "std": 0.075,
+      "median": 8.056,
+      "min": 7.942,
+      "max": 8.084,
+      "ci95": 0.187,
+      "qm_start_return_s": 2.029,
+      "kernel_s": 0.817,
+      "initrd_s": 2.163,
+      "userspace_to_app_s": 2.518,
+      "pre_kernel_s": 2.24
+    }
+  ],
   "decomposition": {
     "startup_S1_s": {
       "vm": 11.0526,

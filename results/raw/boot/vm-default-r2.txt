@@ -1,0 +1,35 @@
+Startup finished in 784ms (kernel) + 2.148s (initrd) + 3.180s (userspace) = 6.113s 
+graphical.target reached after 3.120s in userspace.
+---
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+sen421-api.service @2.535s
+└─basic.target @2.466s
+  └─sockets.target @2.465s
+    └─snapd.socket @2.444s +15ms
+      └─sysinit.target @2.414s
+        └─cloud-init-network.service @2.280s +130ms
+          └─cloud-init-local.service @2.108s +164ms
+            └─cloud-init-main.service @1.110s +413ms
+              └─systemd-remount-fs.service @1.069s +34ms
+                └─systemd-fsck-root.service
+                  └─dracut-pre-mount.service
+                    └─cryptsetup.target @1.325s
+                      └─systemd-ask-password-console.path @1.324s
+---
+2.669s sys-devices-virtual-misc-rfkill.device
+2.669s dev-rfkill.device
+2.514s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dpartnum-14.device
+2.514s dev-disk-by\x2did-scsi\x2d0QEMU_QEMU_HARDDISK_drive\x2dscsi0\x2dpart14.device
+2.514s dev-sda14.device
+2.514s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2dpartuuid-db820036\x2dfffe\x2d4a6d\x2dba31\x2d9642a8ebb20b.device
+2.514s sys-devices-pci0000:00-0000:00:1e.0-0000:05:04.0-0000:09:01.0-virtio1-host0-target0:0:0-0:0:0:0-block-sda-sda14.device
+2.514s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart14.device
+2.514s dev-disk-by\x2ddiskseq-9\x2dpart14.device
+2.514s dev-disk-by\x2dpartuuid-db820036\x2dfffe\x2d4a6d\x2dba31\x2d9642a8ebb20b.device
+2.499s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart15.device
+2.499s dev-disk-by\x2dpath-pci\x2d0000:09:01.0\x2dscsi\x2d0:0:0:0\x2dpart-by\x2duuid-33D1\x2d4192.device
+2.498s dev-disk-by\x2ddiskseq-9\x2dpart13.device
+2.498s dev-disk-by\x2duuid-abdd7532\x2de2af\x2d48d7\x2d9e0f\x2d6b0b87a017ef.device
+2.498s dev-disk-by\x2dlabel-BOOT.device

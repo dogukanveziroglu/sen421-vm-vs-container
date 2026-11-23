@@ -1,0 +1,5 @@
+2026-11-27 17:29:45 +0300 TrueNAS shutdown requested
+2026-11-27 18:24:14 +0300 TrueNAS start requested
+2026-11-27 18:37:39 +0300 TrueNAS shutdown requested (boot-variant experiment)
+2026-11-27 18:37:45 +0300 TrueNAS stopped
+2026-11-27 18:42:28 +0300 TrueNAS start requested
