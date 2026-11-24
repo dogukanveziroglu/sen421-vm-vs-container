@@ -1,4 +1,4 @@
-# SEN421 vm-vs-container (spec section 10)
+# Local environments and build artifacts
 .venv/
 .work/
 *.img

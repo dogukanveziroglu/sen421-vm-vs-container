@@ -24,6 +24,11 @@ and guest kernel (VM → LXC) and the part caused by the full operating-system u
 About two thirds of the startup gap and four fifths of the memory gap come from the hypervisor path. Disabling the
 SeaBIOS boot menu and GRUB shortens the VM's warm start from 11.13 s to 8.03 s.
 
+The dataset contains 45 startup runs and 54 throughput runs. CPU time per request comes from the target cgroup.
+The recorded `host_cpu_util` column double-counts guest CPU time on the VM. The start and end readings of the
+RAPL energy counters leave the number of wraps unknown, so the report estimates electricity use. The disk sizes
+reported by LVM for linked clones include blocks shared with their templates.
+
 ## Repository layout
 
 | Path | Content |

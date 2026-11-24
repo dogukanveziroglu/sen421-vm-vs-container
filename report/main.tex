@@ -253,8 +253,11 @@ in the Appendix shows console output from the test bed.
 \input{parts/concl_future}
 
 \section*{AI Tool Use and Originality Declaration}
-\textbf{[To be completed by the student at the end: the AI tools used, their purpose, the affected parts, how the
-outputs were verified, and the levels in Table~\ref{tab:ai}.]}
+Claude Code assisted with the literature search, test environment setup, benchmark scripts and cost estimates.
+It also helped translate Turkish drafts into English and edit the English prose for clarity and academic tone.
+The student read the original papers and reviewed the benchmark results. During the final review, OpenAI Codex
+helped edit the LaTeX source and checked the reported startup times, memory use and throughput against the raw
+measurements. Table~\ref{tab:ai} summarizes AI assistance at each project stage.
 
 \begin{table}[h]
 \caption{AI Use Disclosure Summary}
@@ -265,12 +268,12 @@ outputs were verified, and the levels in Table~\ref{tab:ai}.]}
 \toprule
 Project stage & Level & Brief description \\
 \midrule
-Topic and question & [0--6] & [Explain briefly] \\
-Literature and documentation search & [0--6] & [Explain briefly] \\
-Design, deployment, and configuration & [0--6] & [Explain briefly] \\
-Measurement, cost analysis, and modeling & [0--6] & [Explain briefly] \\
-Writing, editing, and LaTeX formatting & [0--6] & [Explain briefly] \\
-Interpretation, discussion, and conclusion & [0--6] & [Explain briefly] \\
+Topic and question & 0 & The student chose the topic and defined the research question. \\
+Literature and documentation search & 2 & AI suggested papers. The student checked the search results and read the original papers to assess their relevance. \\
+Design, deployment, and configuration & 3 & The student designed and led the experiment. AI assisted with VM deployment and configuration. \\
+Measurement, cost analysis, and modeling & 3 & The student directed the measurements and reviewed the results. AI assisted with the benchmark scripts, the electricity cost estimate and the cloud cost comparison. \\
+Writing, editing, and LaTeX formatting & 3 & The student wrote in both Turkish and English. AI translated the Turkish passages into English, revised awkward sentences in the English drafts for clarity and academic tone, and helped format the report in LaTeX. \\
+Interpretation, discussion, and conclusion & 2 & The student led the interpretation of the benchmark results and drew the main conclusions. AI helped clarify the wording of the discussion. \\
 \bottomrule
 \end{tabular}
 \end{table}

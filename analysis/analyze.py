@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic analysis: results/raw -> results/summary/*.csv, results/figures/*, results/tables/*.tex, SUMMARY.md, COST.md."""
+"""Generate statistical summaries, figures and LaTeX tables from the raw measurements."""
 import json
 import math
 import re
@@ -20,7 +20,7 @@ ORDER = ["vm", "lxc", "docker"]
 LABEL = {"vm": "VM (KVM)", "lxc": "LXC", "docker": "Docker"}
 COLOR = {"vm": "#257de0", "lxc": "#f47230", "docker": "#00b894"}       # validated categorical palette (fixed order)
 MIB = 2 ** 20
-# Prices (accessed 2026-11-27): AWS eu-central-1 on-demand, EPDK tariff, TCMB rate.
+# AWS eu-central-1 on-demand prices, EPDK tariff and TCMB rate as of 2026-11-27.
 EC2_T3_SMALL_H = 0.0240
 T3_SURPLUS_VCPU_H = 0.05
 T3_BASELINE = 0.20
@@ -198,7 +198,8 @@ def main():
         rows = []
         for (t, ep, v), g in rps.groupby(["target", "endpoint", "vus"]):
             r = {"target": t, "endpoint": ep, "vus": v, "n": len(g)}
-            for col in ("rps", "lat_med_ms", "lat_p95_ms", "lat_p99_ms", "cpu_ms_per_req"):   # exclude host_cpu_util because VM guest CPU time is counted twice
+            # The recorded host_cpu_util double-counts guest CPU time for VM runs.
+            for col in ("rps", "lat_med_ms", "lat_p95_ms", "lat_p99_ms", "cpu_ms_per_req"):
                 s = summarize(g[col])
                 r[f"{col}_mean"], r[f"{col}_std"] = s["mean"], s["std"]
             r["mem_max_mib"] = g["mem_max"].max() / MIB
