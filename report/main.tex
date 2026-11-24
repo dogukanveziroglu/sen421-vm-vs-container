@@ -118,7 +118,7 @@ to the same two host CPUs and only one of them runs during any measurement.
   \node[os] at (14,22.4) {Guest kernel 7.0};    \node[none] at (43,22.4) {shares host kernel};  \node[os] at (72,22.4) {dockerd, containerd};
   \node[os] at (14,27.8) {systemd, cloud-init}; \node[os] at (43,27.8) {systemd};               \node[virt] at (72,27.8) {runc container};
   \node[app] (a1) at (14,33.2) {uvicorn $\times$2 + API}; \node[app] (a2) at (43,33.2) {uvicorn $\times$2 + API}; \node[app] (a3) at (72,33.2) {uvicorn $\times$2 + API};
-  \node[w, fill=yellow!15] (dk) at (43,50) {Desktop: k6 load generator and measurement harness (Ryzen 9 9950X3D, 16 threads)\\HTTP requests over the 2.5~GbE LAN, to one alternative at a time};
+  \node[w, fill=yellow!15] (dk) at (43,50) {Desktop: k6 load generator and measurement harness (Ryzen 9 9950X3D, k6 pinned to 16 of 32 threads)\\HTTP requests over the 2.5~GbE LAN, to one alternative at a time};
   \foreach \x in {14,43,72} \draw[-{Latex[length=1.4mm]}, thick] (\x-9,46.9) -- (\x-9,35.4);
 \end{tikzpicture}
 \caption{Test bed. Requests flow from the load generator over the LAN and the host bridge to one alternative at a time.
@@ -186,7 +186,7 @@ Guest size & 2 vCPUs pinned to host CPUs 6--7, 2~GiB memory, no swap (Docker hos
 Operating system & Ubuntu 26.04 in all guests; VM kernel 7.0.0-43, host kernel 6.17.13-2-pve \\
 Application & FastAPI 0.165.0 on uvicorn 0.54.0 (2 workers), CPython 3.14.9; \texttt{/health} and \texttt{/work} (20{,}000 chained SHA-256) \\
 Load test tool & k6 2.4.0, closed model, 16, 64 and 256 virtual users, on a separate desktop \\
-Test duration & 10~s warm-up, then 30~s per run \\
+Test duration & 10~s warm-up per alternative and repetition, then 30~s per run \\
 Repetitions & Startup: 5 (S0, S1), 3 (S2, S3); throughput: 3 per configuration \\
 \bottomrule
 \end{tabular}
@@ -228,10 +228,10 @@ Every number, table and figure in this paper is produced from raw files by scrip
 \texttt{bench/deploy/*.sh} create the guests with the Proxmox \texttt{qm} and \texttt{pct} tools,
 \texttt{bench/harness.py} runs all measurements and appends every finished run to a CSV file so that an interrupted
 run resumes where it stopped, and \texttt{analysis/analyze.py} computes the statistics, tables and figures. Software
-versions are listed in Table~\ref{tab:env}. Before measuring, parity was checked: all alternatives report the same
-Python version, two usable CPUs and the configured memory limit, the VM's same-page-merging counter stayed at zero, and
+versions are listed in Table~\ref{tab:env}. Before measuring, parity was checked: all alternatives report the same Python version and two usable CPUs, the Docker
+container reports its 2~GiB memory limit (the VM and LXC limits are set in their Proxmox configurations), the VM's same-page-merging counter stayed at zero, and
 the k6 process never used more than a small fraction of the desktop's 16 load-generator threads. Fig.~\ref{fig:console}
-in the Appendix shows console output captured during the experiment.
+in the Appendix shows console output from the test bed.
 
 \section{Results}\label{sec:results}
 \input{parts/results_a}
@@ -292,9 +292,11 @@ append_row("startup.csv", run_id, (t1 - t0) / 1e6)  # resume-safe
 \centering
 \includegraphics[width=\columnwidth]{\figdir/console_guests.png}\\[3pt]
 \includegraphics[width=\columnwidth]{\figdir/console_k6_boot.png}
-\caption{Console output captured during the experiment: the test guests and the VM's resource settings on the
-Proxmox node, the Docker image and container, a 10-second k6 run against the Docker container, and
-\texttt{systemd-analyze} inside the VM.}
+\caption{Console output from the test bed, rendered as images from the text in \texttt{results/evidence/}: the test guests and
+the VM's resource settings on the Proxmox node and the Docker image and container (captured after the measurements), a
+10-second demonstration k6 run against the Docker container (not part of the measured data), and the
+\texttt{systemd-analyze} output that the harness recorded inside the VM during the first warm start
+(\texttt{results/raw/boot/vm-S1-r1.txt}).}
 \label{fig:console}
 \end{figure}
 No access keys, passwords or private keys are included in this report or in the repository.

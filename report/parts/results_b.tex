@@ -29,16 +29,17 @@ the smallest Fargate task (0.25 vCPU, 0.5~GB), which costs 10.36~USD per month f
 bursty traffic. When both are kept busy on two vCPUs, the burstable VM's surplus credits raise it to
 75.92~USD, while a 2-vCPU Fargate task costs 82.90~USD. On a host of
 the operator's own, the measured idle footprints fit 9 VMs, 29 LXC containers or 59 Docker
-containers into 8~GiB of memory.
+containers into 8~GiB of memory (56 Docker containers if the 357~MiB Docker host container is counted).
 
 \input{\tabdir/cost.tex}
 
 \subsection{Comparison of Alternatives}
-Table~\ref{tab:compare} puts the alternatives side by side. Docker is the best on every speed and density criterion:
-the fastest start, the smallest memory charge (138~MiB) and download, and, with LXC, the highest
-throughput on a light endpoint. LXC keeps a complete userland at twice Docker's memory and about eight times its
-startup time, with the same throughput. The VM is the slowest to start, needs six times Docker's memory and loses
-about 31\,\% of the throughput on a network-bound endpoint, but it is the only
+Table~\ref{tab:compare} puts the alternatives side by side. Docker is the best on startup and density: the
+fastest start and the smallest memory charge (138~MiB) and download; on the light endpoint its throughput
+is second only to LXC (6\,\% lower). LXC keeps a complete userland at twice Docker's memory and about eight
+times its startup time, with similar throughput (6\,\% more than Docker on \texttt{/health}). The VM is the slowest to start, needs six times Docker's memory and serves
+31\,\% fewer requests than LXC and 27\,\% fewer than Docker on the minimal
+endpoint, but it is the only
 alternative with its own kernel. The decomposition answers the research question: of the 10.5~s
 startup gap between the VM and Docker, 67\,\% comes from the
 hypervisor path (VM~$\rightarrow$~LXC) and 33\,\% from the operating-system

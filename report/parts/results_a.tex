@@ -1,19 +1,18 @@
 \subsection{Performance Results}
-\textbf{Startup.} Fig.~\ref{fig:startup} and Table~\ref{tab:compare} show the startup times. A warm start (S1) took a
+\textbf{Startup.} Fig.~\ref{fig:startup} (means) and Table~\ref{tab:compare} (medians) show the startup times. A warm start (S1) took a
 median of 11.05~s for the VM, 4.03~s for the LXC container and 0.52~s for the Docker container: Docker was 21 times
 and LXC 2.7 times faster than the VM. The spread was small (standard deviation 0.05~s for the VM, 0.17~s for LXC and
-0.02~s for Docker). Dropping the host page cache (S2) added only 0.1--0.3~s, because the guests read little data from
+0.01~s for Docker). Dropping the host page cache (S2) added only 0.1--0.3~s, because the guests read little data from
 a fast NVMe disk. Provisioning a new instance from the golden image (S3) took 14.05~s for the VM and 5.32~s for LXC;
 about 1.1~s of this is the linked clone itself and the rest is a first boot in which cloud-init also configures the new
-VM. For Docker a new instance is simply a new container from the local image, the same 0.52~s as S1. Restarting only
-the API process (S0) took 0.29--0.38~s everywhere, so the application itself is 3\,\% of the VM's startup time but
-70\,\% of the Docker container's.
+VM. For Docker a new instance is simply a new container from the local image, the same 0.52~s as S1. Restarting only the API process (S0; for Docker, starting the existing stopped container) took 0.29--0.38~s, so the
+application start is 3\,\% of the VM's startup time but up to 72\,\% of the Docker container's.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{\figdir/startup.pdf}
 \caption{Time from the start command to the first HTTP~200 response (bars: mean, whiskers: standard deviation, labels:
-mean in seconds; log scale). S0 restarts only the API process, S1 starts a stopped guest with a warm host page cache,
+mean in seconds; log scale). S0 restarts only the API process (Docker: the stopped container), S1 starts a stopped guest with a warm host page cache,
 S2 with a cold cache, and S3 provisions a new instance from the golden image. For Docker, a new instance is a new
 container, the same operation as S1.}
 \label{fig:startup}
@@ -28,7 +27,7 @@ waits for a possible key press before the boot loader runs. A follow-up run conf
 kernel directly instead of through GRUB brought it to 8.03~s, while the kernel, initrd and userspace phases stayed the
 same. The guest kernel and initrd add 2.9~s, and systemd needs another 2.5~s before it starts the API unit. The LXC container needs 1.5~s of
 container setup and 2.2~s of systemd userspace, of which \texttt{systemd-networkd-wait-online} alone took 1.3--1.7~s in
-every boot. The Docker container needs only 0.15~s of container setup before the API process starts.
+every warm boot. A new Docker container needs only 0.15~s more than restarting an existing one (S0).
 
 \begin{figure}[t]
 \centering
@@ -45,7 +44,7 @@ restart of an existing container (S0) and the platform segment the remainder.}
 846~MiB, almost all of it anonymous memory: for the host, the guest kernel, the guest page cache and all guest
 processes are opaque pages that are not returned without ballooning. The LXC container is charged 273~MiB, of which
 137~MiB is the working set of systemd and the API and most of the rest is page cache that the host can reclaim. The
-Docker container is charged 138~MiB (101~MiB working set). The Docker host container adds another 358~MiB for systemd,
+Docker container is charged 138~MiB (101~MiB working set). The Docker host container adds another 357~MiB for systemd,
 dockerd, containerd and their page cache; this is a fixed platform cost shared by all containers on that host.
 Under load the charge hardly changed: the peak during the throughput tests was 862~MiB for the VM, 278~MiB for LXC and 141~MiB for Docker, so the API's own memory is small and the differences come from what each platform keeps resident.
 
@@ -61,7 +60,7 @@ tests. Dotted bar: the whole Docker host container, including dockerd and contai
 \textbf{Image size.} Table~\ref{tab:image} lists the footprints. Deploying the VM means distributing an 862~MB
 compressed cloud image (a 3.76~GB virtual disk) plus the 49~MB runtime, and the installed golden disk uses 2.58~GB. The
 LXC template is 158~MB compressed and its root file system uses 1.04~GB. The Docker image is 92~MB compressed and
-255~MB unpacked, including the same runtime: about ten times less to download than the VM and four times less disk
-space than the LXC container.
+255~MB unpacked (367~MB on disk including Docker's compressed copy), including the same runtime: about ten times less
+to download than the VM and three to four times less disk space than the LXC container.
 
 \input{\tabdir/image.tex}

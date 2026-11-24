@@ -112,7 +112,7 @@ Turning the menu and GRUB off: \hl{11.1~s $\rightarrow$ 8.0~s}. LXC waits 1.3--1
 \small
 \begin{itemize}
 \item Memory: VM \hl{846}, LXC \hl{273}, Docker \hl{138~MiB}: 9 vs 29 vs 59 instances per 8~GiB.
-\item CPU-bound work within \hl{2.8\,\%}; the network-bound endpoint loses \hl{31\,\%} in the VM (26.3k vs 38.1k req/s).
+\item CPU-bound work within \hl{2.8\,\%}; the network-bound endpoint serves \hl{31\,\%} fewer requests in the VM than in LXC (26.3k vs 38.1k req/s).
 \end{itemize}
 \end{frame}
 

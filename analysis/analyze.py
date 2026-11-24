@@ -155,14 +155,14 @@ def main():
         bvs.to_csv(SUM / "boot_variants.csv", index=False)
         summary["boot_variants"] = bvs.round(3).to_dict(orient="records")
         lab = {"default": "Proxmox default", "menu_off": "Boot menu off", "direct_kernel": "+ direct kernel boot"}
-        tl = [r"\begin{table}[t]", r"\caption{VM Warm Start With Boot-Chain Changes (s, 3 runs each)}", r"\label{tab:bootvar}",
+        tl = [r"\begin{table}[t]", r"\caption{VM Warm Start With Boot-Chain Changes (s; ready: mean $\pm$ sd of 3 runs)}", r"\label{tab:bootvar}",
               r"\centering", r"\footnotesize", r"\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}lrrr@{}}", r"\toprule",
               r"Configuration & Ready (s) & Pre-kernel (s) & Kernel+initrd (s) \\", r"\midrule"]
         for _, r in bvs.iterrows():
             tl.append(f"{lab[r['variant']]} & {r['mean']:.2f} $\\pm$ {r['std']:.2f} & {r['pre_kernel_s']:.2f} & {r['kernel_s'] + r['initrd_s']:.2f} \\\\")
         tl += [r"\bottomrule", r"\end{tabular}",
-               r"\\[2pt]\parbox{0.95\columnwidth}{\scriptsize The \texttt{qm start} command returned after " + f"{bvs['qm_start_return_s'].mean():.2f}" +
-               r"~s in every run. Before kernel = ready time minus the systemd-measured kernel, initrd and userspace phases and the API start.}",
+               r"\\[2pt]\parbox{0.95\columnwidth}{\scriptsize The \texttt{qm start} command returned after " + f"{(bv.qm_start_return_ms / 1000).min():.2f}--{(bv.qm_start_return_ms / 1000).max():.2f}" +
+               r"~s in every run. Pre-kernel = ready time minus the systemd-measured kernel, initrd and userspace phases and the API start.}",
                r"\end{table}"]
         (TAB / "boot_variants.tex").write_text("\n".join(tl) + "\n")
 
@@ -236,7 +236,8 @@ def main():
             if d < 0:
                 d += int(s.max_range_uj)
             kwh = d / 1e6 / 3.6e6
-            cost[f"energy_{host}"] = {"joules": d / 1e6, "kwh": kwh, "hours": (int(e.t_ns) - int(s.t_ns)) / 3.6e12,
+            cost[f"energy_{host}"] = {"valid": False, "note": "Start and end RAPL readings leave the number of counter wraps unknown.",
+                                      "joules": d / 1e6, "kwh": kwh, "hours": (int(e.t_ns) - int(s.t_ns)) / 3.6e12,
                                       "try": kwh * TRY_PER_KWH, "usd": kwh * TRY_PER_KWH / TRY_PER_USD}
     peak_dk = rpssum[rpssum.target == "docker"]["mem_max_mib"].max() if not rpssum.empty else float("nan")
     need_gb = (peak_dk * 1.25) / 1024 if not math.isnan(peak_dk) else 0.5
@@ -376,7 +377,7 @@ def main():
     if not startup.empty and not memsum.empty and not rpssum.empty:
         c = cost["cloud"]
         usd = {"vm": f"{c['vm_t3_small_low_util']:.2f}", "lxc": "--", "docker": f"{c['fargate_rightsized']['usd_month']:.2f}"}
-        lines = [r"\begin{table*}[t]", r"\caption{Comparison of Alternatives (mean $\pm$ standard deviation; startup as median)}",
+        lines = [r"\begin{table*}[t]", r"\caption{Comparison of Alternatives (startup and idle memory: median; throughput: mean $\pm$ standard deviation; p95: mean)}",
                  r"\label{tab:compare}", r"\centering", r"\footnotesize",
                  r"\begin{tabular}{@{}lrrrrrrrrr@{}}", r"\toprule",
                  r"Alternative & S1 start (s) & S2 cold (s) & S3 new (s) & S0 app (s) & Idle mem. (MiB) & /health req/s & /work req/s & p95 /health (ms) & USD/mo$^{\dagger}$ \\",
@@ -416,7 +417,7 @@ def main():
               f"Base image download (compressed) & {ib('vm', 'file_bytes', 'cloud image'):.0f} & {ib('lxc', 'file_bytes', 'template'):.0f} & {ib('docker', 'docker_inspect_size', 'sen421-api'):.0f}$^{{\\ast}}$ \\\\",
               f"Shared runtime archive & {rt:.0f} & {rt:.0f} & incl. \\\\",
               f"Unpacked on disk (golden image) & {ib('vm', 'lv_used_bytes', 'golden'):.0f} & {ib('lxc', 'lv_used_bytes', 'golden'):.0f} & {ib('docker', 'docker_export_bytes', 'rootfs'):.0f} \\\\",
-              f"Virtual disk size & {ib('vm', 'virtual_size', 'cloud image'):.0f} & 8590 & -- \\\\",
+              f"Deployed disk size (LV) & {ib('vm', 'lv_size_bytes', 'VM 9001'):.0f} & {ib('lxc', 'lv_size_bytes', 'LXC 9101'):.0f} & -- \\\\",
               r"\bottomrule", r"\end{tabular}",
               r"\\[2pt]\parbox{0.95\columnwidth}{\scriptsize $^{\ast}$Compressed image content including the runtime; the Docker host container itself adds a "
               + f"{ib('docker', 'lv_used_bytes', 'Docker host'):.0f}" + r"~MB root file system with the Docker engine.}",

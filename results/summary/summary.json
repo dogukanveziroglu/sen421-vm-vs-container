@@ -115,6 +115,8 @@
   },
   "cost": {
     "energy_desktop": {
+      "valid": false,
+      "note": "Start and end RAPL readings leave the number of counter wraps unknown.",
       "joules": 1104.137999,
       "kwh": 0.00030670499972222225,
       "hours": 0.7808535447688889,
@@ -122,6 +124,8 @@
       "usd": 1.9596603419266377e-05
     },
     "energy_pve": {
+      "valid": false,
+      "note": "Start and end RAPL readings leave the number of counter wraps unknown.",
       "joules": 27193.22811,
       "kwh": 0.007553674475,
       "hours": 0.7808535447688889,

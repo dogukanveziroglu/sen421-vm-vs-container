@@ -4,8 +4,7 @@ bare-metal Proxmox VE node as a KVM virtual machine, an LXC system container and
 pinned virtual CPUs and 2 GiB of memory, and measured from a separate
 machine. A warm start took 11.05 s for the
 virtual machine, 4.03 s for LXC and 0.52 s for Docker, and a new instance from a golden image took 14.05 s and 5.32 s.
-The host charged 846, 273 and 138 MiB of memory. CPU-bound throughput was nearly equal, but a network-bound endpoint served about a third fewer
-requests in the virtual machine. About two thirds of the startup gap and four fifths of the memory gap come from the
+The host charged 846, 273 and 138 MiB of memory. CPU-bound throughput was nearly equal, but a network-bound endpoint served 27 to 31 percent fewer requests in the virtual machine. About two thirds of the startup gap and four fifths of the memory gap come from the
 hypervisor path, mostly the firmware boot menu, boot loader, guest kernel and its resident memory, and the rest from
 the userland that LXC still boots. Disabling the firmware boot menu and booting the kernel directly removed 3.1 s from
 the virtual machine's start. The experiments cost only about one Turkish lira of electricity; in a public cloud the

@@ -16,12 +16,14 @@ Firecracker go further and boot a guest in about 125~ms with a few MiB of overhe
 its network wait cost the LXC container 2.2~s that the single-process Docker container does not spend. This agrees with
 Tesfatsion \emph{et al.}, who explain LXC's slower start by its system services~\cite{tesfatsion2018}, although our VM
 started five times faster than their 55~s, so absolute numbers depend strongly on platform version and configuration.
-The network path, not the CPU, is where the VM loses throughput: virtio, the tap device and the extra kernel in the
-request path cost about a third of the requests per second on the minimal endpoint, in line with the request/response
+The network path, not the execution of guest code, is where the VM loses throughput: with both vCPUs saturated,
+virtio, the tap device and the extra kernel raise the CPU time per request by 42\,\% and cost 31\,\% of LXC's
+(27\,\% of Docker's) requests per second on the minimal endpoint, in line with the request/response
 penalty Morabito \emph{et al.} measured for KVM~\cite{morabito2015}.
 
 \textbf{At a larger scale.} A new VM needed 14~s to answer its first request, so an autoscaled VM fleet must hold
-enough spare capacity to absorb 14~s of load growth, against about half a second for containers. Over many instances,
+enough spare capacity to absorb 14~s of load growth, against 5.3~s for an LXC container and about half a
+second for a Docker container. Over many instances,
 memory density dominates the cost: 9 VMs against 59 Docker containers per 8~GiB. Same-page merging can shrink VM memory,
 by a factor of 1.9 in one study~\cite{tesfatsion2018}, but it was disabled here. In a public cloud the picture is more
 nuanced: the container service is cheaper only while the task can stay small; for a vCPU that is busy all month the
@@ -30,5 +32,5 @@ on the price of a fully used vCPU.
 
 \textbf{Surprising findings.} Nearly half of the VM's startup happened before its kernel ran: about 2~s in the
 Proxmox start command and 2.5~s at a firmware boot menu that nobody uses on a server. The largest single item of the LXC boot was a network wait, not
-the kernel or the application. Docker, although nested inside an LXC container, started faster and used less memory
-than LXC itself, and reached about the same throughput.
+the kernel or the application. Docker, although nested inside an LXC container, started faster and used less memory per container than
+LXC itself, and reached 94\,\% of its throughput on the minimal endpoint.

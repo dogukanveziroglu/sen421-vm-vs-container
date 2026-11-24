@@ -11,6 +11,6 @@
   \node[os] at (14,22.4) {Guest kernel 7.0};    \node[none] at (43,22.4) {shares host kernel};  \node[os] at (72,22.4) {dockerd, containerd};
   \node[os] at (14,27.8) {systemd, cloud-init}; \node[os] at (43,27.8) {systemd};               \node[virt] at (72,27.8) {runc container};
   \node[app] (a1) at (14,33.2) {uvicorn $\times$2 + API}; \node[app] (a2) at (43,33.2) {uvicorn $\times$2 + API}; \node[app] (a3) at (72,33.2) {uvicorn $\times$2 + API};
-  \node[w, fill=yellow!15] (dk) at (43,50) {Desktop: k6 load generator and measurement harness (Ryzen 9 9950X3D, 16 threads)\\HTTP requests over the 2.5~GbE LAN, to one alternative at a time};
+  \node[w, fill=yellow!15] (dk) at (43,50) {Desktop: k6 load generator and measurement harness (Ryzen 9 9950X3D, k6 pinned to 16 of 32 threads)\\HTTP requests over the 2.5~GbE LAN, to one alternative at a time};
   \foreach \x in {14,43,72} \draw[-{Latex[length=1.4mm]}, thick] (\x-9,46.9) -- (\x-9,35.4);
 \end{tikzpicture}

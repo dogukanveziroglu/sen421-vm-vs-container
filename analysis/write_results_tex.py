@@ -33,6 +33,9 @@ c = j["cost"]["cloud"]
 dens = j["cost"]["density_per_8gib"]
 e_pve, e_dk = j["cost"].get("energy_pve", {}), j["cost"].get("energy_desktop", {})
 idle = {t: dec["memory_idle_current_mib"][t] for t in h}
+ms = pd.read_csv(S / "memory_idle.csv").set_index("target")
+host_mib = ms.loc["docker", "ct_current_median"] - ms.loc["docker", "current_median"]
+dens_host = int((8 * 1024 - host_mib) // ms.loc["docker", "current_median"])
 
 mem_load = (f"Under load the charge hardly changed: the peak during the throughput tests was {peak['vm']:.0f}~MiB for the VM, "
             f"{peak['lxc']:.0f}~MiB for LXC and {peak['docker']:.0f}~MiB for Docker, so the API's own memory is small and "
@@ -78,16 +81,17 @@ the smallest Fargate task ({fr['vcpu']:g} vCPU, {fr['gb']:g}~GB), which costs {f
 bursty traffic. When both are kept busy on two vCPUs, the burstable VM's surplus credits raise it to
 {c['vm_t3_small_full_load']:.2f}~USD, while a 2-vCPU Fargate task costs {c['fargate_2vcpu_4gb']:.2f}~USD. On a host of
 the operator's own, the measured idle footprints fit {dens['vm']} VMs, {dens['lxc']} LXC containers or {dens['docker']} Docker
-containers into 8~GiB of memory.
+containers into 8~GiB of memory ({dens_host} Docker containers if the {host_mib:.0f}~MiB Docker host container is counted).
 
 \input{{\tabdir/cost.tex}}
 
 \subsection{{Comparison of Alternatives}}
-Table~\ref{{tab:compare}} puts the alternatives side by side. Docker is the best on every speed and density criterion:
-the fastest start, the smallest memory charge ({idle['docker']:.0f}~MiB) and download, and, with LXC, the highest
-throughput on a light endpoint. LXC keeps a complete userland at twice Docker's memory and about eight times its
-startup time, with the same throughput. The VM is the slowest to start, needs six times Docker's memory and loses
-about {(1 - h['vm'] / h['lxc']) * 100:.0f}\,\% of the throughput on a network-bound endpoint, but it is the only
+Table~\ref{{tab:compare}} puts the alternatives side by side. Docker is the best on startup and density: the
+fastest start and the smallest memory charge ({idle['docker']:.0f}~MiB) and download; on the light endpoint its throughput
+is second only to LXC ({(1 - h['docker'] / h['lxc']) * 100:.0f}\,\% lower). LXC keeps a complete userland at twice Docker's memory and about eight
+times its startup time, with similar throughput ({(h['lxc'] / h['docker'] - 1) * 100:.0f}\,\% more than Docker on \texttt{{/health}}). The VM is the slowest to start, needs six times Docker's memory and serves
+{(1 - h['vm'] / h['lxc']) * 100:.0f}\,\% fewer requests than LXC and {(1 - h['vm'] / h['docker']) * 100:.0f}\,\% fewer than Docker on the minimal
+endpoint, but it is the only
 alternative with its own kernel. The decomposition answers the research question: of the {dec['startup_S1_s']['gap_vm_docker']:.1f}~s
 startup gap between the VM and Docker, {dec['startup_S1_s']['hypervisor_kernel_share'] * 100:.0f}\,\% comes from the
 hypervisor path (VM~$\rightarrow$~LXC) and {dec['startup_S1_s']['userland_share'] * 100:.0f}\,\% from the operating-system

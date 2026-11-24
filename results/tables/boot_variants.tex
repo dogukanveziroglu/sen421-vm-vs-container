@@ -1,5 +1,5 @@
 \begin{table}[t]
-\caption{VM Warm Start With Boot-Chain Changes (s, 3 runs each)}
+\caption{VM Warm Start With Boot-Chain Changes (s; ready: mean $\pm$ sd of 3 runs)}
 \label{tab:bootvar}
 \centering
 \footnotesize
@@ -13,5 +13,5 @@ Boot menu off & 8.60 $\pm$ 0.11 & 2.77 & 3.01 \\
 + direct kernel boot & 8.03 $\pm$ 0.08 & 2.24 & 2.98 \\
 \bottomrule
 \end{tabular}
-\\[2pt]\parbox{0.95\columnwidth}{\scriptsize The \texttt{qm start} command returned after 2.03~s in every run. Before kernel = ready time minus the systemd-measured kernel, initrd and userspace phases and the API start.}
+\\[2pt]\parbox{0.95\columnwidth}{\scriptsize The \texttt{qm start} command returned after 2.02--2.03~s in every run. Pre-kernel = ready time minus the systemd-measured kernel, initrd and userspace phases and the API start.}
 \end{table}
