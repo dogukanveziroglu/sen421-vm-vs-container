@@ -20,6 +20,9 @@
 \newcommand{\figdir}{../results/figures}
 \newcommand{\tabdir}{../results/tables}
 
+% Student ID and e-mail are kept in a local, untracked file (report/author.tex)
+\IfFileExists{author.tex}{\input{author.tex}}{\newcommand{\studentid}{[STUDENT-ID]}\newcommand{\studentemail}{[STUDENT-EMAIL]@stu.aydin.edu.tr}}
+
 \begin{document}
 
 \title{VM, System Container or Application Container?\\ Decomposing the Cost of Isolation on a Proxmox VE Node\\
@@ -30,8 +33,8 @@
 \IEEEauthorblockA{\textit{Department of Computer Engineering}\\
 \textit{Istanbul Ayd\i n University}\\
 Istanbul, Turkey\\
-Student ID: \textbf{[STUDENT-ID]}\\
-\textbf{[STUDENT-EMAIL]}@stu.aydin.edu.tr}}
+Student ID: \studentid\\
+\studentemail}}
 
 \maketitle
 

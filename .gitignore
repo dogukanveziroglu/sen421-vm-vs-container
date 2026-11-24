@@ -33,3 +33,5 @@ slides/*.pdf
 docs/
 workflow/
 results/meta/pve-before/
+# Local author details (student ID, e-mail) used only for the local PDF build
+report/author.tex
