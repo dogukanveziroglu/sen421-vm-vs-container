@@ -1,27 +1,60 @@
-# SEN421 — Konu 2: Virtual Machines vs. Containers
+# VM, System Container or Application Container? — SEN421 Topic 2
 
-SEN421 (Cloud Architecture and Services, Fall 2026) dönem projesi için çalışma klasörü.
-Konu 2: aynı uygulamayı bir sanal makinede (VM) ve bir Docker container'da çalıştırıp image boyutu, açılış
-süresi, bellek kullanımı ve saniyedeki istek sayısını ölçmek; farkları hypervisor ve paylaşılan kernel ile açıklamak.
+Course project for **SEN421 Cloud Architecture and Services (Fall 2026), Topic 2: Virtual Machines vs. Containers
+(Part A, hands-on)**. The same Python web API runs on one bare-metal Proxmox VE node as
 
-Kaynak PDF: `~/SEN421_Cloud_Project_Guidelines_Fall2026.pdf`
+- a **KVM virtual machine** (Ubuntu 26.04 cloud image),
+- an **LXC system container** (Ubuntu 26.04 template), and
+- a **Docker application container** (`ubuntu:26.04` base, running inside an unprivileged LXC host),
 
-> Bu klasördeki araştırma notları bir AI aracı (Claude) ile hazırlandı. Raporun AI Assistance Declaration
-> bölümünde beyan edilmeli; kaynaklar ve sayılar resmi kaynaklardan bizzat doğrulanmalı.
+each with 2 vCPUs pinned to the same host CPUs and 2 GiB of memory. The study measures image size, startup time,
+memory use, requests per second and latency, and decomposes the VM–Docker gap into the part caused by the hypervisor
+and guest kernel (VM → LXC) and the part caused by the full operating-system userland (LXC → Docker).
 
-## Kod, veri ve rapor (hızlandırılmış yürütme, 2026-11-27)
+## Key results (median startup, mean throughput at 64 virtual users)
 
-| Yol | Ne var |
+| | VM (KVM) | LXC | Docker |
+|---|---|---|---|
+| Warm start to first HTTP 200 | 11.05 s | 4.03 s | 0.52 s |
+| New instance from golden image | 14.05 s | 5.32 s | 0.52 s |
+| Idle memory charged on the host | 846 MiB | 273 MiB | 138 MiB |
+| `/health` throughput | 26,346 req/s | 38,116 req/s | 35,958 req/s |
+| `/work` (CPU-bound) throughput | 559 req/s | 576 req/s | 571 req/s |
+
+About two thirds of the startup gap and four fifths of the memory gap come from the hypervisor path. Disabling the
+SeaBIOS boot menu and GRUB shortens the VM's warm start from 11.13 s to 8.03 s.
+
+## Repository layout
+
+| Path | Content |
 |---|---|
-| `app/main.py`, `app/requirements.lock` | Ölçülen API (FastAPI; `/health`, `/work?n=`, `/info`) ve kilitli bağımlılıklar |
-| `bench/build_runtime.sh` | `uv` ile tek, bit bit aynı çalışma ortamı (CPython 3.14.9 + venv + uygulama) üretir |
-| `container/Dockerfile` | Aynı çalışma ortamını `ubuntu:26.04` üzerine koyan Docker image'ı |
-| `bench/deploy/*.sh` | Proxmox'ta VM 9000/9001, LXC 9100/9101 ve Docker host CT 9201'i kurar |
-| `bench/harness.py` | Tüm ölçümler (image boyutu, açılış S0–S3, bellek, kapalı model RPS, enerji); kaldığı yerden devam eder |
-| `bench/k6/closed.js` | k6 yük testi betiği |
-| `analysis/analyze.py` | Ham veriden istatistik, figür ve LaTeX tabloları üretir |
-| `results/raw/`, `results/summary/`, `results/figures/`, `results/tables/`, `results/meta/` | Ham ölçümler, özetler, figürler, tablolar, sürüm ve eşitlik kanıtları |
-| `report/main.tex` | IEEE formatında rapor (`latexmk -pdf main.tex`) |
+| `app/` | The measured API (FastAPI: `/health`, `/work?n=`, `/info`) and its locked dependencies |
+| `bench/build_runtime.sh` | Builds one bit-identical runtime (standalone CPython 3.14.9 + venv + app) with `uv` |
+| `container/Dockerfile` | Docker image with the same runtime |
+| `bench/deploy/` | Creates the VM, LXC and Docker-host guests on Proxmox VE with `qm` and `pct` |
+| `bench/harness.py` | All measurements (image size, startup S0–S3, memory, closed-model throughput); resume-safe |
+| `bench/boot_variants.py` | Follow-up experiment on the VM boot chain |
+| `bench/k6/closed.js` | k6 load-test script |
+| `analysis/` | Statistics, figures, LaTeX tables and the number-dependent report text |
+| `results/raw/` | Raw measurements (CSV, k6 JSON summaries, systemd-analyze outputs) |
+| `results/summary/`, `results/figures/`, `results/tables/` | Derived results |
+| `results/meta/`, `results/evidence/` | Versions, resource-parity evidence, console output |
+| `report/` | IEEE conference report (LaTeX) |
+| `slides/` | Presentation slides (Beamer) |
 
-Tekrar üretmek için: `bench/build_runtime.sh` → `bench/deploy/deploy_vm.sh` ve `bench/deploy/deploy_lxc_docker.sh` →
-`.venv/bin/python bench/harness.py all` → `.venv/bin/python analysis/analyze.py` → `cd report && latexmk -pdf main.tex`.
+## Reproduce
+
+Requirements: a Proxmox VE node reachable over SSH, a separate Linux machine with Docker, `uv`, k6 and TeX Live.
+Host names, addresses and IDs are set in `bench/deploy/env.sh` and at the top of `bench/harness.py`.
+
+```bash
+BASE_IMAGE=ubuntu:26.04@sha256:<digest> bench/build_runtime.sh   # runtime bundle and Docker image context
+bench/deploy/deploy_vm.sh && bench/deploy/deploy_lxc_docker.sh     # guests on Proxmox VE
+uv venv .venv && uv pip install pandas numpy scipy matplotlib pyyaml
+.venv/bin/python bench/harness.py all                              # all measurements (about 50 minutes)
+.venv/bin/python analysis/analyze.py && .venv/bin/python analysis/write_results_tex.py
+cd report && latexmk -pdf main.tex                                 # report
+cd ../slides && latexmk -pdf slides.tex                            # slides
+```
+
+No credentials are stored in this repository; the guests are reached with SSH keys kept outside it.

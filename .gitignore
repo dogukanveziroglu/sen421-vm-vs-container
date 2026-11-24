@@ -29,3 +29,7 @@ slides/*.toc
 slides/*.fdb_latexmk
 slides/*.fls
 slides/*.pdf
+# Private planning notes and homelab details: kept locally, not published
+docs/
+workflow/
+results/meta/pve-before/
