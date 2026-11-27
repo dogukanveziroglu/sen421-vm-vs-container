@@ -45,7 +45,7 @@ reported by LVM for linked clones include blocks shared with their templates.
 | `results/summary/`, `results/figures/`, `results/tables/` | Derived results |
 | `results/meta/`, `results/evidence/` | Versions, resource-parity evidence, console output |
 | `report/` | IEEE conference report (LaTeX) |
-| `slides/` | Presentation slides (Beamer) |
+| [slides/slides.pdf](slides/slides.pdf) | Presentation slides (PDF) |
 
 ## Reproduce
 
@@ -59,7 +59,6 @@ uv venv .venv && uv pip install pandas numpy scipy matplotlib pyyaml
 .venv/bin/python bench/harness.py all                              # all measurements (about 50 minutes)
 .venv/bin/python analysis/analyze.py && .venv/bin/python analysis/write_results_tex.py
 cd report && latexmk -pdf main.tex                                 # report
-cd ../slides && latexmk -pdf slides.tex                            # slides
 ```
 
 No credentials are stored in this repository; the guests are reached with SSH keys kept outside it.
